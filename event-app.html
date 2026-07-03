@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Event Manager — STT Panca Kerti</title>
+  <title>Info Panitia Event — STT Panca Kerti</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="logo.png" />
@@ -24,7 +24,6 @@
       --red-bg:  #FFF5F5;
       --radius:  14px;
       --shadow:  0 4px 24px rgba(0,0,0,.08);
-      --transition: .15s ease;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -34,7 +33,7 @@
       min-height: 100vh;
     }
 
-    /* ── TOPBAR ── */
+    /* TOPBAR */
     .topbar {
       background: var(--navy);
       color: #fff;
@@ -46,13 +45,9 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 2px 12px rgba(0,0,0,.18);
+      box-shadow: 0 2px 12px rgba(0,0,0,.2);
     }
-    .topbar-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .topbar-brand { display: flex; align-items: center; gap: 10px; }
     .topbar-brand img {
       width: 36px; height: 36px;
       object-fit: contain;
@@ -61,46 +56,43 @@
       padding: 3px;
     }
     .topbar-brand h1 { font-size: .95rem; font-weight: 700; }
-    .topbar-brand p  { font-size: .7rem; opacity: .7; }
-    .topbar-nav {
-      display: flex;
-      gap: 4px;
-    }
-    .topbar-btn {
+    .topbar-brand p  { font-size: .68rem; opacity: .7; }
+    .topbar-back {
       padding: 7px 14px;
-      border: none;
+      border: 1.5px solid rgba(255,255,255,.3);
       border-radius: 8px;
       font-family: inherit;
       font-size: .82rem;
       font-weight: 600;
       cursor: pointer;
-      color: rgba(255,255,255,.7);
+      color: #fff;
       background: transparent;
-      transition: var(--transition);
+      transition: background .15s;
+      display: none;
     }
-    .topbar-btn:hover  { background: rgba(255,255,255,.1); color: #fff; }
-    .topbar-btn.active { background: rgba(255,255,255,.15); color: #fff; }
+    .topbar-back:hover { background: rgba(255,255,255,.1); }
+    .topbar-back.show  { display: block; }
 
-    /* ── LAYOUT ── */
     .container {
       max-width: 1100px;
       margin: 0 auto;
       padding: 24px 20px;
     }
 
-    /* ── PAGE ── */
+    /* PAGE */
     .page { display: none; }
     .page.active { display: block; }
+
     .page-header { margin-bottom: 20px; }
-    .page-title { font-size: 1.3rem; font-weight: 800; color: var(--navy); }
+    .page-title    { font-size: 1.3rem; font-weight: 800; color: var(--navy); }
     .page-subtitle { font-size: .82rem; color: var(--muted); margin-top: 3px; }
 
-    /* ── CARD ── */
+    /* CARD */
     .card {
       background: var(--surface);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .card-header {
       display: flex;
@@ -110,100 +102,11 @@
       border-bottom: 1px solid var(--border);
     }
     .card-title { font-size: .95rem; font-weight: 700; color: var(--navy); }
-    .card-body { padding: 20px; }
 
-    /* ── FORM ── */
-    .form-group { margin-bottom: 14px; }
-    .form-label {
-      display: block;
-      font-size: .82rem;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 5px;
-    }
-    .form-label .req { color: var(--red); }
-    .form-input {
-      width: 100%;
-      padding: 10px 13px;
-      border: 1.5px solid var(--border);
-      border-radius: 9px;
-      font-family: inherit;
-      font-size: .9rem;
-      color: var(--text);
-      background: var(--bg);
-      transition: border-color var(--transition);
-    }
-    .form-input:focus { outline: none; border-color: var(--gold); background: #fff; }
-    .form-hint { font-size: .73rem; color: var(--muted); margin-top: 4px; }
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
-
-    /* ── BUTTONS ── */
-    .btn {
-      padding: 10px 18px;
-      border: none;
-      border-radius: 9px;
-      font-family: inherit;
-      font-size: .85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity var(--transition);
-    }
-    .btn:disabled { opacity: .5; cursor: not-allowed; }
-    .btn-primary  { background: var(--navy); color: #fff; }
-    .btn-primary:hover:not(:disabled) { opacity: .88; }
-    .btn-secondary { background: var(--bg); color: var(--navy); border: 1.5px solid var(--border); }
-    .btn-danger   { background: var(--red-bg); color: var(--red); border: 1.5px solid #FEB2B2; }
-    .btn-gold     { background: var(--gold); color: #fff; }
-    .btn-sm       { padding: 6px 12px; font-size: .78rem; }
-    .btn-full     { width: 100%; }
-    .btn-group    { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    /* ── ALERT ── */
-    .alert {
-      padding: 11px 14px;
-      border-radius: 9px;
-      font-size: .84rem;
-      margin-bottom: 14px;
-    }
-    .alert-success { background: var(--green-bg); color: var(--green); border: 1px solid #9AE6B4; }
-    .alert-error   { background: var(--red-bg);   color: var(--red);   border: 1px solid #FEB2B2; }
-    .hidden { display: none !important; }
-
-    /* ── TABLE ── */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 11px 14px; text-align: left; font-size: .84rem; }
-    th { font-size: .72rem; font-weight: 700; text-transform: uppercase;
-         letter-spacing: .05em; color: var(--muted); background: var(--bg);
-         border-bottom: 1px solid var(--border); }
-    td { border-bottom: 1px solid var(--border); }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #F7F9FC; }
-    .empty-row { text-align: center; color: var(--muted); padding: 28px !important; font-style: italic; }
-
-    /* ── BADGE ── */
-    .badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 20px;
-      font-size: .72rem;
-      font-weight: 700;
-    }
-    .badge-green  { background: var(--green-bg); color: var(--green); }
-    .badge-gray   { background: var(--border);   color: var(--muted); }
-    .badge-gold   { background: #FFF8E1;          color: #92680A; }
-    .badge-navy   { background: #EEF2FF;          color: var(--navy); }
-    .badge-red    { background: var(--red-bg);    color: var(--red); }
-
-    /* ── EVENT LIST ── */
+    /* EVENT GRID */
     .event-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 14px;
       padding: 16px 20px;
     }
@@ -212,15 +115,31 @@
       border-radius: 12px;
       padding: 16px;
       cursor: pointer;
-      transition: border-color var(--transition), box-shadow var(--transition);
+      transition: border-color .15s, box-shadow .15s, transform .1s;
     }
-    .event-card:hover { border-color: var(--navy); box-shadow: 0 3px 12px rgba(0,0,0,.08); }
+    .event-card:hover {
+      border-color: var(--navy);
+      box-shadow: 0 4px 16px rgba(0,0,0,.1);
+      transform: translateY(-1px);
+    }
     .event-card.aktif { border-left: 4px solid var(--gold); }
-    .event-card.selesai { opacity: .7; }
+    .event-card.selesai { opacity: .65; }
     .event-card-nama { font-weight: 700; color: var(--navy); font-size: .95rem; margin-bottom: 6px; }
     .event-card-info { font-size: .78rem; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
 
-    /* ── DETAIL HEADER ── */
+    /* BADGE */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: .72rem;
+      font-weight: 700;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-gray  { background: var(--border);   color: var(--muted); }
+    .badge-navy  { background: #EEF2FF;          color: var(--navy); }
+
+    /* DETAIL HERO */
     .detail-hero {
       background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
       color: #fff;
@@ -232,71 +151,36 @@
     .detail-hero p  { font-size: .82rem; opacity: .8; }
     .detail-hero-meta {
       display: flex;
-      gap: 16px;
-      margin-top: 12px;
+      gap: 20px;
+      margin-top: 14px;
       flex-wrap: wrap;
     }
-    .detail-meta-item { font-size: .78rem; opacity: .85; }
-    .detail-meta-item strong { display: block; font-size: .9rem; opacity: 1; }
-    .detail-hero-actions { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
-
-    /* ── QR GRID ── */
-    .qr-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 14px;
-      padding: 16px 20px;
-    }
-    .qr-card {
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      text-align: center;
-      transition: box-shadow var(--transition);
-    }
-    .qr-card:hover { box-shadow: var(--shadow); }
-    .qr-card-nama { font-weight: 700; font-size: .85rem; color: var(--navy); margin-top: 10px; }
-    .qr-card-kode { font-family: monospace; font-size: .7rem; color: var(--muted); margin-top: 3px; }
-    .qr-box {
-      width: 130px; height: 130px;
-      margin: 0 auto;
-      background: var(--bg);
+    .meta-item .label { font-size: .7rem; opacity: .7; text-transform: uppercase; letter-spacing:.04em; }
+    .meta-item .val   { font-size: .95rem; font-weight: 700; margin-top: 2px; }
+    .hero-actions { margin-top: 14px; display: flex; gap: 8px; }
+    .btn-outline-white {
+      padding: 7px 14px;
+      border: 1.5px solid rgba(255,255,255,.5);
       border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      font-family: inherit;
+      font-size: .8rem;
+      font-weight: 600;
+      color: #fff;
+      background: transparent;
+      cursor: pointer;
+      transition: background .15s;
     }
-    .qr-box img { width: 100%; height: 100%; }
+    .btn-outline-white:hover { background: rgba(255,255,255,.12); }
 
-    /* ── KEUANGAN SUMMARY ── */
-    .keu-summary {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      padding: 16px 20px;
-    }
-    @media (max-width: 500px) { .keu-summary { grid-template-columns: 1fr; } }
-    .keu-stat {
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      text-align: center;
-    }
-    .keu-stat-label { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
-    .keu-stat-value { font-size: 1.1rem; font-weight: 800; color: var(--navy); margin-top: 4px; }
-    .keu-stat-value.green { color: var(--green); }
-    .keu-stat-value.red   { color: var(--red); }
-
-    /* ── TABS ── */
+    /* TABS */
     .tabs {
       display: flex;
       border-bottom: 2px solid var(--border);
       padding: 0 20px;
+      margin-bottom: 0;
     }
     .tab-btn {
-      padding: 10px 16px;
+      padding: 11px 16px;
       font-size: .85rem;
       font-weight: 600;
       color: var(--muted);
@@ -305,13 +189,78 @@
       cursor: pointer;
       border-bottom: 3px solid transparent;
       margin-bottom: -2px;
-      transition: color var(--transition), border-color var(--transition);
+      transition: color .15s, border-color .15s;
     }
     .tab-btn.active { color: var(--navy); border-bottom-color: var(--navy); }
 
-    /* ── PRINT STYLE ── */
+    /* QR GRID */
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 16px;
+      padding: 20px;
+    }
+    .qr-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 12px;
+      text-align: center;
+      transition: box-shadow .15s;
+    }
+    .qr-card:hover { box-shadow: var(--shadow); }
+    .qr-box {
+      width: 136px; height: 136px;
+      margin: 0 auto;
+      background: var(--bg);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-box img { width: 100%; height: 100%; }
+    .qr-nama { font-weight: 700; font-size: .85rem; color: var(--navy); margin-top: 10px; }
+    .qr-kode { font-family: monospace; font-size: .68rem; color: var(--muted); margin-top: 2px; }
+
+    /* TABEL ANGGOTA */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 11px 14px; text-align: left; font-size: .84rem; }
+    th {
+      font-size: .72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .05em; color: var(--muted);
+      background: var(--bg); border-bottom: 1px solid var(--border);
+    }
+    td { border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    .empty-row { text-align: center; color: var(--muted); padding: 28px !important; font-style: italic; }
+
+    /* KEUANGAN SUMMARY */
+    .keu-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 16px 20px;
+    }
+    @media (max-width: 480px) { .keu-summary { grid-template-columns: 1fr; } }
+    .keu-stat {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+    .keu-stat-label { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing:.05em; }
+    .keu-stat-value { font-size: 1.1rem; font-weight: 800; color: var(--navy); margin-top: 4px; }
+    .keu-stat-value.green { color: var(--green); }
+    .keu-stat-value.red   { color: var(--red); }
+
+    .loading-text { text-align: center; color: var(--muted); padding: 32px; font-style: italic; }
+    .error-text   { text-align: center; color: var(--red);   padding: 24px; }
+
+    /* PRINT */
     @media print {
-      .topbar, .no-print { display: none !important; }
+      .topbar, .hero-actions, .tabs, .no-print { display: none !important; }
       .qr-grid { grid-template-columns: repeat(4, 1fr); }
     }
   </style>
@@ -324,77 +273,35 @@
       <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
       <div>
         <h1>STT Panca Kerti</h1>
-        <p>Event Manager</p>
+        <p>Info Panitia Event</p>
       </div>
     </div>
-    <nav class="topbar-nav">
-      <button class="topbar-btn active" id="navDaftar" onclick="showPage('daftar')">📋 Daftar Event</button>
-      <button class="topbar-btn" id="navBuat"   onclick="showPage('buat')">+ Buat Event</button>
-    </nav>
+    <button class="topbar-back" id="btnBack" onclick="kembali()">← Kembali</button>
   </div>
 
   <div class="container">
 
-    <!-- ══ HALAMAN: DAFTAR EVENT ══ -->
+    <!-- ══ DAFTAR EVENT ══ -->
     <div class="page active" id="page-daftar">
-      <div class="page-header">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div>
-            <h1 class="page-title">Daftar Event</h1>
-            <p class="page-subtitle">Pilih event untuk melihat detail, anggota, dan keuangan</p>
-          </div>
-          <button class="btn btn-secondary btn-sm no-print" onclick="loadDaftarEvent()">↻ Refresh</button>
+      <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <h1 class="page-title">Daftar Event</h1>
+          <p class="page-subtitle">Pilih event untuk melihat anggota panitia dan keuangan</p>
         </div>
+        <button class="btn-outline-white no-print" style="color:var(--navy);border-color:var(--border);background:var(--surface);padding:7px 14px;border-radius:8px;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;" onclick="loadDaftarEvent()">↻ Refresh</button>
       </div>
-      <div id="eventGrid" class="card">
-        <div class="event-grid">
-          <p style="color:var(--muted);padding:20px;font-style:italic;">Memuat data...</p>
+
+      <div class="card" id="cardEventGrid">
+        <div id="eventGrid">
+          <p class="loading-text">Memuat data event...</p>
         </div>
       </div>
     </div>
 
-    <!-- ══ HALAMAN: BUAT EVENT ══ -->
-    <div class="page" id="page-buat">
-      <div class="page-header">
-        <h1 class="page-title">Buat Event Baru</h1>
-        <p class="page-subtitle">Isi detail event yang akan diselenggarakan</p>
-      </div>
-      <div class="card">
-        <div class="card-body">
-          <div id="buatAlert" class="hidden"></div>
-          <div class="form-row">
-            <div class="form-group" style="grid-column:1/-1;">
-              <label class="form-label">Nama Event <span class="req">*</span></label>
-              <input type="text" class="form-input" id="evNama" placeholder="Cth: Pengerupukan 2026" />
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label">Tanggal Mulai <span class="req">*</span></label>
-              <input type="date" class="form-input" id="evTglMulai" />
-            </div>
-            <div class="form-group">
-              <label class="form-label">Tanggal Selesai</label>
-              <input type="date" class="form-input" id="evTglSelesai" />
-              <p class="form-hint">Kosongkan jika event 1 hari</p>
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Lokasi</label>
-            <input type="text" class="form-input" id="evLokasi" placeholder="Cth: Wantilan Banjar" />
-          </div>
-          <div class="btn-group">
-            <button class="btn btn-primary" id="btnBuat" onclick="buatEvent()">+ Buat Event</button>
-            <button class="btn btn-secondary" onclick="showPage('daftar')">Batal</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ══ HALAMAN: DETAIL EVENT ══ -->
+    <!-- ══ DETAIL EVENT ══ -->
     <div class="page" id="page-detail">
 
-      <!-- Hero -->
+      <!-- Hero info event -->
       <div class="detail-hero" id="detailHero">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
           <div>
@@ -404,126 +311,86 @@
           <span class="badge" id="detailStatus">—</span>
         </div>
         <div class="detail-hero-meta">
-          <div class="detail-meta-item"><strong id="detailTglMulai">—</strong>Tanggal Mulai</div>
-          <div class="detail-meta-item"><strong id="detailTglSelesai">—</strong>Tanggal Selesai</div>
-          <div class="detail-meta-item"><strong id="detailJmlPanitia">—</strong>Anggota Panitia</div>
-        </div>
-        <div class="detail-hero-actions no-print">
-          <button class="btn btn-secondary btn-sm" onclick="showPage('daftar')">← Kembali</button>
-          <button class="btn btn-gold btn-sm" onclick="window.print()">🖨 Cetak QR</button>
-          <button class="btn btn-danger btn-sm" id="btnTutupEvent" onclick="konfirmasiTutupEvent()">🔒 Tutup Event</button>
-        </div>
-      </div>
-
-      <!-- Tab navigasi -->
-      <div class="tabs no-print">
-        <button class="tab-btn active" id="tabPanitia"  onclick="switchTab('panitia')">👥 Anggota Panitia</button>
-        <button class="tab-btn" id="tabKeuangan" onclick="switchTab('keuangan')">💰 Keuangan Event</button>
-      </div>
-
-      <!-- ── PANEL PANITIA ── -->
-      <div id="panelPanitia">
-
-        <!-- Form tambah anggota -->
-        <div class="card no-print" style="margin-top:16px;">
-          <div class="card-header"><h3 class="card-title">Tambah Anggota Panitia</h3></div>
-          <div class="card-body">
-            <div id="panitiaAlert" class="hidden"></div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <div style="flex:1;min-width:200px;">
-                <input type="text" class="form-input" id="inputNamaPanitia"
-                  list="listAnggota" placeholder="Ketik atau pilih nama anggota..." autocomplete="off" />
-                <datalist id="listAnggota"></datalist>
-              </div>
-              <button class="btn btn-primary" id="btnTambahPanitia" onclick="tambahPanitia()">+ Tambah</button>
-            </div>
+          <div class="meta-item">
+            <div class="label">Tanggal Mulai</div>
+            <div class="val" id="detailTglMulai">—</div>
+          </div>
+          <div class="meta-item">
+            <div class="label">Tanggal Selesai</div>
+            <div class="val" id="detailTglSelesai">—</div>
+          </div>
+          <div class="meta-item">
+            <div class="label">Anggota Panitia</div>
+            <div class="val" id="detailJmlPanitia">—</div>
           </div>
         </div>
+        <div class="hero-actions no-print">
+          <button class="btn-outline-white" onclick="window.print()">🖨 Cetak QR Panitia</button>
+        </div>
+      </div>
 
-        <!-- Grid QR panitia -->
-        <div class="card" style="margin-top:4px;">
+      <!-- Tab -->
+      <div class="tabs no-print">
+        <button class="tab-btn active" id="tabPanitia"  onclick="switchTab('panitia')">👥 Anggota & QR Code</button>
+        <button class="tab-btn"        id="tabKeuangan" onclick="switchTab('keuangan')">💰 Keuangan Event</button>
+      </div>
+
+      <!-- Panel Panitia -->
+      <div id="panelPanitia">
+        <div class="card" style="margin-top:16px;">
           <div class="card-header">
-            <h3 class="card-title">Daftar & QR Code Anggota</h3>
-            <span class="badge badge-navy" id="badgeJmlPanitia">0 orang</span>
+            <h3 class="card-title">QR Code Anggota Panitia</h3>
+            <span class="badge badge-navy" id="badgeJml">0 orang</span>
           </div>
           <div id="qrGrid" class="qr-grid">
-            <p style="color:var(--muted);font-style:italic;padding:20px;">Belum ada anggota panitia.</p>
+            <p class="loading-text" style="grid-column:1/-1;">Memuat data...</p>
           </div>
         </div>
 
-        <!-- Tabel list panitia -->
-        <div class="card no-print" style="margin-top:4px;">
-          <div class="card-header"><h3 class="card-title">Tabel Anggota</h3></div>
+        <div class="card no-print">
+          <div class="card-header"><h3 class="card-title">Daftar Anggota</h3></div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>No</th><th>Nama</th><th>Kode QR</th><th>Aksi</th></tr></thead>
-              <tbody id="tblPanitia"></tbody>
+              <thead>
+                <tr><th>No</th><th>Nama</th><th>Kode QR</th></tr>
+              </thead>
+              <tbody id="tblPanitia">
+                <tr><td colspan="3" class="empty-row">Memuat...</td></tr>
+              </tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <!-- ── PANEL KEUANGAN ── -->
+      <!-- Panel Keuangan -->
       <div id="panelKeuangan" class="hidden">
-
-        <!-- Ringkasan -->
         <div class="card" style="margin-top:16px;">
-          <div class="keu-summary" id="keuSummary">
-            <div class="keu-stat"><div class="keu-stat-label">Pemasukan</div><div class="keu-stat-value green" id="keuPemasukan">Rp 0</div></div>
-            <div class="keu-stat"><div class="keu-stat-label">Pengeluaran</div><div class="keu-stat-value red" id="keuPengeluaran">Rp 0</div></div>
-            <div class="keu-stat"><div class="keu-stat-label">Saldo</div><div class="keu-stat-value" id="keuSaldo">Rp 0</div></div>
+          <div class="keu-summary">
+            <div class="keu-stat">
+              <div class="keu-stat-label">Pemasukan</div>
+              <div class="keu-stat-value green" id="keuPemasukan">Rp 0</div>
+            </div>
+            <div class="keu-stat">
+              <div class="keu-stat-label">Pengeluaran</div>
+              <div class="keu-stat-value red" id="keuPengeluaran">Rp 0</div>
+            </div>
+            <div class="keu-stat">
+              <div class="keu-stat-label">Saldo</div>
+              <div class="keu-stat-value" id="keuSaldo">Rp 0</div>
+            </div>
           </div>
         </div>
 
-        <!-- Form tambah transaksi -->
-        <div class="card no-print" style="margin-top:4px;">
-          <div class="card-header"><h3 class="card-title">Tambah Transaksi</h3></div>
-          <div class="card-body">
-            <div id="keuAlert" class="hidden"></div>
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label">Tanggal <span class="req">*</span></label>
-                <input type="date" class="form-input" id="keuTanggal" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Jenis <span class="req">*</span></label>
-                <select class="form-input" id="keuJenis">
-                  <option value="">— Pilih —</option>
-                  <option value="Pemasukan">Pemasukan</option>
-                  <option value="Pengeluaran">Pengeluaran</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label">Nominal (Rp) <span class="req">*</span></label>
-                <input type="number" class="form-input" id="keuNominal" placeholder="Cth: 150000" min="1" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Keterangan</label>
-                <input type="text" class="form-input" id="keuKeterangan" placeholder="Opsional" />
-              </div>
-            </div>
-            <button class="btn btn-primary" id="btnTambahKeu" onclick="tambahKeuanganEvent()">+ Simpan Transaksi</button>
-          </div>
-        </div>
-
-        <!-- Tabel transaksi -->
-        <div class="card" style="margin-top:4px;">
-          <div class="card-header">
-            <h3 class="card-title">Riwayat Transaksi</h3>
-            <div style="display:flex;gap:8px;" id="keuActionWrap">
-              <button class="btn btn-secondary btn-sm no-print" onclick="exportKeuanganExcel()">⬇ Excel</button>
-              <button class="btn btn-gold btn-sm no-print" id="btnSubmitKeu" onclick="konfirmasiSubmitKeu()">📤 Submit ke Keuangan STT</button>
-            </div>
-          </div>
-          <div id="keuTerkunciInfo" class="hidden" style="padding:12px 20px;background:#FFFBF0;border-bottom:1px solid var(--border);font-size:.82rem;color:#92680A;">
-            🔒 Keuangan event ini sudah disubmit ke Keuangan STT dan terkunci.
-          </div>
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Riwayat Transaksi</h3></div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Tanggal</th><th>Jenis</th><th>Nominal</th><th>Keterangan</th><th class="no-print">Aksi</th></tr></thead>
-              <tbody id="tblKeuangan"></tbody>
+              <thead>
+                <tr><th>Tanggal</th><th>Jenis</th><th>Nominal</th><th>Keterangan</th></tr>
+              </thead>
+              <tbody id="tblKeuangan">
+                <tr><td colspan="4" class="empty-row">Memuat...</td></tr>
+              </tbody>
             </table>
           </div>
         </div>
@@ -533,28 +400,12 @@
 
   </div><!-- end container -->
 
-  <!-- MODAL KONFIRMASI -->
-  <div id="modalBackdrop" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;display:flex;align-items:center;justify-content:center;" onclick="closeModal()">
-    <div style="background:#fff;border-radius:14px;padding:24px;max-width:400px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,.18);" onclick="event.stopPropagation()">
-      <p style="font-size:.95rem;font-weight:600;color:var(--navy);margin-bottom:8px;" id="modalTitle">Konfirmasi</p>
-      <div id="modalBody" style="font-size:.85rem;color:var(--text);margin-bottom:20px;line-height:1.6;"></div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button class="btn btn-secondary btn-sm" onclick="closeModal()">Batal</button>
-        <button class="btn btn-primary btn-sm" id="modalConfirmBtn">Ya, Lanjutkan</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbwBRo4fxw7qtrN4itNXFqsK_ZRrWxqhot6__qdFa68pg-emJ6gB_Fj9cBw6KXIyK3bm/exec";
 
-    let eventAktifId   = null;
-    let eventAktifData = null;
-    let daftarAnggota  = [];
-    let keuTerkunci    = false;
-    let tabAktif       = "panitia";
+    let eventAktifId = null;
 
-    // ── API ────────────────────────────────────────────────
+    // ── API ──────────────────────────────────────────────────
     async function fetchAPI(action, params = {}) {
       const url = new URL(API_URL);
       url.searchParams.set("action", action);
@@ -568,19 +419,9 @@
       return json;
     }
 
-    async function writeAPI(action, data) {
-      const url = new URL(API_URL);
-      url.searchParams.set("action", action);
-      url.searchParams.set("payload", JSON.stringify(data));
-      const res  = await fetch(url);
-      const json = await res.json();
-      if (json.status !== "success") throw new Error(json.message || "Gagal menyimpan.");
-      return json;
-    }
-
-    // ── HELPERS ────────────────────────────────────────────
+    // ── HELPERS ──────────────────────────────────────────────
     function formatRp(n) {
-      return "Rp " + (parseFloat(n)||0).toLocaleString("id-ID");
+      return "Rp " + (parseFloat(n) || 0).toLocaleString("id-ID");
     }
     function formatTgl(s) {
       if (!s) return "—";
@@ -588,32 +429,24 @@
       const b = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
       return d.getDate() + " " + b[d.getMonth()] + " " + d.getFullYear();
     }
-    function showAlert(elId, type, msg) {
-      const el = document.getElementById(elId);
-      el.className = "alert alert-" + type;
-      el.innerHTML = msg;
-      el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 5000);
-    }
-    function setBtn(id, loading, text, loadingText = "Memproses...") {
-      const btn = document.getElementById(id);
-      if (!btn) return;
-      btn.disabled = loading;
-      btn.textContent = loading ? loadingText : text;
-    }
-    function closeModal() { document.getElementById("modalBackdrop").classList.add("hidden"); }
 
-    // ── NAVIGASI ───────────────────────────────────────────
-    function showPage(name) {
-      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".topbar-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("page-" + name).classList.add("active");
-      if (name === "daftar") { document.getElementById("navDaftar").classList.add("active"); loadDaftarEvent(); }
-      if (name === "buat")   { document.getElementById("navBuat").classList.add("active"); }
+    // ── NAVIGASI ─────────────────────────────────────────────
+    function kembali() {
+      document.getElementById("page-detail").classList.remove("active");
+      document.getElementById("page-daftar").classList.add("active");
+      document.getElementById("btnBack").classList.remove("show");
+    }
+
+    function bukaDetail(eventId) {
+      eventAktifId = eventId;
+      document.getElementById("page-daftar").classList.remove("active");
+      document.getElementById("page-detail").classList.add("active");
+      document.getElementById("btnBack").classList.add("show");
+      switchTab("panitia");
+      loadDetailEvent();
     }
 
     function switchTab(tab) {
-      tabAktif = tab;
       document.getElementById("tabPanitia").classList.toggle("active",  tab === "panitia");
       document.getElementById("tabKeuangan").classList.toggle("active", tab === "keuangan");
       document.getElementById("panelPanitia").classList.toggle("hidden",  tab !== "panitia");
@@ -621,320 +454,150 @@
       if (tab === "keuangan") loadKeuanganEvent();
     }
 
-    // ── DAFTAR EVENT ───────────────────────────────────────
+    // ── DAFTAR EVENT ─────────────────────────────────────────
     async function loadDaftarEvent() {
-      const grid = document.getElementById("eventGrid");
-      grid.innerHTML = `<div class="event-grid"><p style="color:var(--muted);padding:20px;font-style:italic;">Memuat data...</p></div>`;
+      document.getElementById("eventGrid").innerHTML = `<p class="loading-text">Memuat data event...</p>`;
       try {
         const result = await fetchAPI("getDaftarEvent");
         const data   = result.data || [];
+
         if (!data.length) {
-          grid.innerHTML = `<div class="event-grid"><p style="color:var(--muted);padding:20px;font-style:italic;">Belum ada event. Klik "+ Buat Event" untuk mulai.</p></div>`;
+          document.getElementById("eventGrid").innerHTML =
+            `<p class="loading-text">Belum ada event yang tersedia.</p>`;
           return;
         }
-        grid.innerHTML = `<div class="event-grid">` + data.map(e => `
-          <div class="event-card ${e.status === "Aktif" ? "aktif" : "selesai"}" onclick="bukaDetailEvent('${e.id}')">
-            <div class="event-card-nama">${e.nama}</div>
-            <div class="event-card-info">
-              <span>📅 ${formatTgl(e.tanggalMulai)}${e.tanggalSelesai && e.tanggalSelesai !== e.tanggalMulai ? " – " + formatTgl(e.tanggalSelesai) : ""}</span>
-              ${e.lokasi ? `<span>📍 ${e.lokasi}</span>` : ""}
-              <span>👥 ${e.jumlahPanitia} anggota panitia</span>
-            </div>
-            <div style="margin-top:8px;">
-              <span class="badge ${e.status === "Aktif" ? "badge-green" : "badge-gray"}">${e.status}</span>
-            </div>
-          </div>`).join("") + `</div>`;
+
+        document.getElementById("eventGrid").innerHTML =
+          `<div class="event-grid">` +
+          data.map(e => `
+            <div class="event-card ${e.status === "Aktif" ? "aktif" : "selesai"}"
+                 onclick="bukaDetail('${e.id}')">
+              <div class="event-card-nama">${e.nama}</div>
+              <div class="event-card-info">
+                <span>📅 ${formatTgl(e.tanggalMulai)}${e.tanggalSelesai && e.tanggalSelesai !== e.tanggalMulai ? " – " + formatTgl(e.tanggalSelesai) : ""}</span>
+                ${e.lokasi ? `<span>📍 ${e.lokasi}</span>` : ""}
+                <span>👥 ${e.jumlahPanitia || 0} anggota panitia</span>
+              </div>
+              <div style="margin-top:8px;">
+                <span class="badge ${e.status === "Aktif" ? "badge-green" : "badge-gray"}">${e.status}</span>
+              </div>
+            </div>`).join("") +
+          `</div>`;
       } catch (err) {
-        grid.innerHTML = `<div class="event-grid"><p style="color:var(--red);padding:20px;">❌ ${err.message}</p></div>`;
+        document.getElementById("eventGrid").innerHTML =
+          `<p class="error-text">❌ Gagal memuat: ${err.message}</p>`;
       }
     }
 
-    // ── BUAT EVENT ─────────────────────────────────────────
-    async function buatEvent() {
-      const nama     = document.getElementById("evNama").value.trim();
-      const tglMulai = document.getElementById("evTglMulai").value;
-      const tglSelesai=document.getElementById("evTglSelesai").value;
-      const lokasi   = document.getElementById("evLokasi").value.trim();
+    // ── DETAIL EVENT ─────────────────────────────────────────
+    async function loadDetailEvent() {
+      document.getElementById("qrGrid").innerHTML     = `<p class="loading-text" style="grid-column:1/-1;">Memuat...</p>`;
+      document.getElementById("tblPanitia").innerHTML = `<tr><td colspan="3" class="empty-row">Memuat...</td></tr>`;
 
-      if (!nama)     { showAlert("buatAlert","error","Nama event wajib diisi."); return; }
-      if (!tglMulai) { showAlert("buatAlert","error","Tanggal mulai wajib diisi."); return; }
-
-      setBtn("btnBuat", true, "+ Buat Event");
-      try {
-        const result = await writeAPI("buatEvent", { nama, tanggalMulai: tglMulai, tanggalSelesai: tglSelesai || tglMulai, lokasi });
-        showAlert("buatAlert","success","✅ Event berhasil dibuat!");
-        document.getElementById("evNama").value = "";
-        document.getElementById("evLokasi").value = "";
-        setTimeout(() => { showPage("daftar"); bukaDetailEvent(result.eventId); }, 1000);
-      } catch (err) {
-        showAlert("buatAlert","error","❌ " + err.message);
-      } finally {
-        setBtn("btnBuat", false, "+ Buat Event");
-      }
-    }
-
-    // ── DETAIL EVENT ───────────────────────────────────────
-    async function bukaDetailEvent(eventId) {
-      eventAktifId = eventId;
-      document.getElementById("page-daftar").classList.remove("active");
-      document.getElementById("page-buat").classList.remove("active");
-      document.getElementById("page-detail").classList.add("active");
-      document.querySelectorAll(".topbar-btn").forEach(b => b.classList.remove("active"));
-      switchTab("panitia");
-      await refreshDetail();
-    }
-
-    async function refreshDetail() {
       try {
         const result = await fetchAPI("getDetailEvent", { eventId: eventAktifId });
-        eventAktifData = result.data;
-        renderDetailHero(eventAktifData.event);
-        renderPanitia(eventAktifData.panitia);
-      } catch (err) {
-        alert("❌ Gagal memuat detail: " + err.message);
-      }
-    }
+        const { event, panitia } = result.data;
 
-    function renderDetailHero(ev) {
-      document.getElementById("detailNama").textContent    = ev.nama;
-      document.getElementById("detailLokasi").textContent  = ev.lokasi || "Lokasi belum ditentukan";
-      document.getElementById("detailTglMulai").textContent= formatTgl(ev.tanggalMulai);
-      document.getElementById("detailTglSelesai").textContent = formatTgl(ev.tanggalSelesai);
-      document.getElementById("detailJmlPanitia").textContent = (eventAktifData.panitia||[]).length + " orang";
-      const st = document.getElementById("detailStatus");
-      st.textContent = ev.status;
-      st.className   = "badge " + (ev.status === "Aktif" ? "badge-green" : "badge-gray");
-      document.getElementById("btnTutupEvent").style.display = ev.status === "Selesai" ? "none" : "";
-    }
+        // Hero
+        document.getElementById("detailNama").textContent      = event.nama;
+        document.getElementById("detailLokasi").textContent    = event.lokasi || "Lokasi belum ditentukan";
+        document.getElementById("detailTglMulai").textContent  = formatTgl(event.tanggalMulai);
+        document.getElementById("detailTglSelesai").textContent= formatTgl(event.tanggalSelesai);
+        document.getElementById("detailJmlPanitia").textContent= (panitia || []).length + " orang";
+        document.getElementById("badgeJml").textContent        = (panitia || []).length + " orang";
 
-    // ── PANITIA ────────────────────────────────────────────
-    async function loadDaftarAnggota() {
-      if (daftarAnggota.length) return;
-      try {
-        const r = await fetchAPI("getAnggota");
-        daftarAnggota = r.data || [];
-        const dl = document.getElementById("listAnggota");
-        dl.innerHTML = daftarAnggota.map(a => `<option value="${a.nama}">`).join("");
-      } catch (_) {}
-    }
+        const st = document.getElementById("detailStatus");
+        st.textContent = event.status;
+        st.className   = "badge " + (event.status === "Aktif" ? "badge-green" : "badge-gray");
 
-    function renderPanitia(panitiaList) {
-      const n = (panitiaList || []).length;
-      document.getElementById("badgeJmlPanitia").textContent = n + " orang";
-      document.getElementById("detailJmlPanitia").textContent = n + " orang";
-
-      if (!n) {
-        document.getElementById("qrGrid").innerHTML = `<p style="color:var(--muted);font-style:italic;padding:20px;grid-column:1/-1;">Belum ada anggota panitia. Tambahkan di atas.</p>`;
-        document.getElementById("tblPanitia").innerHTML = `<tr><td colspan="4" class="empty-row">Belum ada anggota panitia.</td></tr>`;
-        return;
-      }
-
-      // QR Grid
-      document.getElementById("qrGrid").innerHTML = panitiaList.map(p => `
-        <div class="qr-card">
-          <div class="qr-box" id="qr-${p.id}"></div>
-          <div class="qr-card-nama">${p.nama}</div>
-          <div class="qr-card-kode">${p.kodeQR}</div>
-          <button class="btn btn-danger btn-sm no-print" style="margin-top:8px;width:100%;" onclick="hapusPanitia('${p.id}','${p.nama}')">🗑 Hapus</button>
-        </div>`).join("");
-
-      // Render QR codes
-      panitiaList.forEach(p => {
-        const box = document.getElementById("qr-" + p.id);
-        if (!box) return;
-        try {
-          new QRCode(box, {
-            text: p.kodeQR,
-            width: 126, height: 126,
-            colorDark: "#1E2B4A", colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.M
-          });
-        } catch (_) {
-          box.innerHTML = `<img src="https://chart.googleapis.com/chart?cht=qr&chs=126x126&chl=${encodeURIComponent(p.kodeQR)}&chco=1E2B4A" />`;
+        // QR grid
+        if (!panitia || !panitia.length) {
+          document.getElementById("qrGrid").innerHTML =
+            `<p class="empty-row" style="grid-column:1/-1;">Belum ada anggota panitia terdaftar.</p>`;
+          document.getElementById("tblPanitia").innerHTML =
+            `<tr><td colspan="3" class="empty-row">Belum ada data.</td></tr>`;
+          return;
         }
-      });
 
-      // Tabel
-      document.getElementById("tblPanitia").innerHTML = panitiaList.map((p, i) => `
-        <tr>
-          <td>${i+1}</td>
-          <td><strong>${p.nama}</strong></td>
-          <td><code style="background:var(--bg);padding:2px 8px;border-radius:5px;font-size:.8rem;">${p.kodeQR}</code></td>
-          <td><button class="btn btn-danger btn-sm" onclick="hapusPanitia('${p.id}','${p.nama}')">🗑 Hapus</button></td>
-        </tr>`).join("");
+        document.getElementById("qrGrid").innerHTML = panitia.map(p => `
+          <div class="qr-card">
+            <div class="qr-box" id="qr-${p.id}"></div>
+            <div class="qr-nama">${p.nama}</div>
+            <div class="qr-kode">${p.kodeQR}</div>
+          </div>`).join("");
 
-      loadDaftarAnggota();
-    }
+        // Generate QR codes
+        panitia.forEach(p => {
+          const box = document.getElementById("qr-" + p.id);
+          if (!box) return;
+          try {
+            new QRCode(box, {
+              text: p.kodeQR,
+              width: 132, height: 132,
+              colorDark: "#1E2B4A", colorLight: "#ffffff",
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          } catch (_) {
+            box.innerHTML = `<img src="https://chart.googleapis.com/chart?cht=qr&chs=132x132&chl=${encodeURIComponent(p.kodeQR)}&chco=1E2B4A" style="width:100%;height:100%;" />`;
+          }
+        });
 
-    async function tambahPanitia() {
-      const nama = document.getElementById("inputNamaPanitia").value.trim();
-      if (!nama) { showAlert("panitiaAlert","error","Nama wajib diisi."); return; }
-      setBtn("btnTambahPanitia", true, "+ Tambah");
-      try {
-        await writeAPI("tambahPanitia", { eventId: eventAktifId, nama });
-        document.getElementById("inputNamaPanitia").value = "";
-        showAlert("panitiaAlert","success","✅ " + nama + " berhasil ditambahkan.");
-        await refreshDetail();
+        // Tabel
+        document.getElementById("tblPanitia").innerHTML = panitia.map((p, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${p.nama}</strong></td>
+            <td><code style="background:var(--bg);padding:2px 8px;border-radius:5px;font-size:.8rem;">${p.kodeQR}</code></td>
+          </tr>`).join("");
+
       } catch (err) {
-        showAlert("panitiaAlert","error","❌ " + err.message);
-      } finally {
-        setBtn("btnTambahPanitia", false, "+ Tambah");
+        document.getElementById("qrGrid").innerHTML =
+          `<p class="error-text" style="grid-column:1/-1;">❌ ${err.message}</p>`;
       }
     }
 
-    function hapusPanitia(id, nama) {
-      document.getElementById("modalTitle").textContent = "Hapus Anggota";
-      document.getElementById("modalBody").innerHTML = `Hapus <strong>${nama}</strong> dari daftar panitia?`;
-      document.getElementById("modalBackdrop").classList.remove("hidden");
-      document.getElementById("modalConfirmBtn").onclick = async () => {
-        closeModal();
-        try {
-          await writeAPI("hapusPanitia", { id });
-          await refreshDetail();
-        } catch (err) { alert("❌ " + err.message); }
-      };
-    }
-
-    // ── KEUANGAN EVENT ─────────────────────────────────────
+    // ── KEUANGAN ─────────────────────────────────────────────
     async function loadKeuanganEvent() {
+      document.getElementById("tblKeuangan").innerHTML =
+        `<tr><td colspan="4" class="empty-row">Memuat...</td></tr>`;
       try {
         const result = await fetchAPI("getKeuanganEvent", { eventId: eventAktifId });
         const d = result.data;
-        keuTerkunci = d.terkunci;
 
         document.getElementById("keuPemasukan").textContent  = formatRp(d.totalPemasukan);
         document.getElementById("keuPengeluaran").textContent = formatRp(d.totalPengeluaran);
-        const saldo = d.totalPemasukan - d.totalPengeluaran;
+        const saldo   = d.totalPemasukan - d.totalPengeluaran;
         const saldoEl = document.getElementById("keuSaldo");
         saldoEl.textContent = formatRp(saldo);
         saldoEl.className   = "keu-stat-value " + (saldo >= 0 ? "green" : "red");
 
-        // Terkunci
-        document.getElementById("keuTerkunciInfo").classList.toggle("hidden", !keuTerkunci);
-        document.getElementById("btnSubmitKeu").style.display = keuTerkunci ? "none" : "";
-        const formKeu = document.querySelector("#panelKeuangan .card.no-print");
-        if (formKeu) formKeu.style.display = keuTerkunci ? "none" : "";
-
-        // Set tanggal default hari ini di form
-        if (!keuTerkunci) {
-          const hariIni = new Date().toISOString().split("T")[0];
-          if (!document.getElementById("keuTanggal").value) document.getElementById("keuTanggal").value = hariIni;
-        }
-
-        // Tabel
-        const tbody = document.getElementById("tblKeuangan");
-        if (!d.transaksi.length) {
-          tbody.innerHTML = `<tr><td colspan="5" class="empty-row">Belum ada transaksi.</td></tr>`;
+        const transaksi = (d.transaksi || []).filter(t => t.jenis !== "__LOCKED__");
+        if (!transaksi.length) {
+          document.getElementById("tblKeuangan").innerHTML =
+            `<tr><td colspan="4" class="empty-row">Belum ada transaksi keuangan.</td></tr>`;
           return;
         }
-        tbody.innerHTML = d.transaksi.map(t => `
+        document.getElementById("tblKeuangan").innerHTML = transaksi.map(t => `
           <tr>
-            <td>${t.tanggal}</td>
-            <td><span class="badge ${t.jenis==="Pemasukan"?"badge-green":"badge-red"}">${t.jenis}</span></td>
-            <td><strong>${formatRp(t.nominal)}</strong></td>
-            <td>${t.keterangan||"—"}</td>
-            <td class="no-print">
-              ${keuTerkunci ? "—" : `<button class="btn btn-danger btn-sm" onclick="hapusKeuangan('${t.id}')">🗑</button>`}
+            <td>${t.tanggal || "—"}</td>
+            <td>
+              <span style="padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;
+                background:${t.jenis==="Pemasukan" ? "var(--green-bg)" : "var(--red-bg)"};
+                color:${t.jenis==="Pemasukan" ? "var(--green)" : "var(--red)"};">
+                ${t.jenis}
+              </span>
             </td>
+            <td><strong>${formatRp(t.nominal)}</strong></td>
+            <td>${t.keterangan || "—"}</td>
           </tr>`).join("");
       } catch (err) {
-        alert("❌ Gagal memuat keuangan: " + err.message);
+        document.getElementById("tblKeuangan").innerHTML =
+          `<tr><td colspan="4" class="error-text">❌ ${err.message}</td></tr>`;
       }
     }
 
-    async function tambahKeuanganEvent() {
-      const tanggal   = document.getElementById("keuTanggal").value;
-      const jenis     = document.getElementById("keuJenis").value;
-      const nominal   = document.getElementById("keuNominal").value;
-      const keterangan= document.getElementById("keuKeterangan").value.trim();
-
-      if (!tanggal || !jenis || !nominal) { showAlert("keuAlert","error","Tanggal, jenis, dan nominal wajib diisi."); return; }
-
-      setBtn("btnTambahKeu", true, "+ Simpan Transaksi");
-      try {
-        await writeAPI("tambahKeuanganEvent", { eventId: eventAktifId, tanggal, jenis, nominal: parseFloat(nominal), keterangan });
-        document.getElementById("keuNominal").value    = "";
-        document.getElementById("keuKeterangan").value = "";
-        document.getElementById("keuJenis").value      = "";
-        showAlert("keuAlert","success","✅ Transaksi berhasil disimpan.");
-        loadKeuanganEvent();
-      } catch (err) {
-        showAlert("keuAlert","error","❌ " + err.message);
-      } finally {
-        setBtn("btnTambahKeu", false, "+ Simpan Transaksi");
-      }
-    }
-
-    async function hapusKeuangan(id) {
-      document.getElementById("modalTitle").textContent = "Hapus Transaksi";
-      document.getElementById("modalBody").textContent  = "Hapus transaksi ini?";
-      document.getElementById("modalBackdrop").classList.remove("hidden");
-      document.getElementById("modalConfirmBtn").onclick = async () => {
-        closeModal();
-        try {
-          await writeAPI("hapusKeuanganEvent", { id, eventId: eventAktifId });
-          loadKeuanganEvent();
-        } catch (err) { alert("❌ " + err.message); }
-      };
-    }
-
-    function konfirmasiSubmitKeu() {
-      document.getElementById("modalTitle").textContent = "Submit ke Keuangan STT";
-      document.getElementById("modalBody").innerHTML = `Ringkasan keuangan event ini akan dikirim ke Keuangan STT dan <strong>terkunci</strong> (tidak bisa ditambah/dihapus lagi). Lanjutkan?`;
-      document.getElementById("modalBackdrop").classList.remove("hidden");
-      document.getElementById("modalConfirmBtn").onclick = async () => {
-        closeModal();
-        try {
-          const result = await writeAPI("submitKeuanganEventKeUtama", { eventId: eventAktifId });
-          alert("✅ " + result.message);
-          loadKeuanganEvent();
-        } catch (err) { alert("❌ " + err.message); }
-      };
-    }
-
-    // ── TUTUP EVENT ────────────────────────────────────────
-    function konfirmasiTutupEvent() {
-      document.getElementById("modalTitle").textContent = "Tutup Event";
-      document.getElementById("modalBody").textContent  = "Tandai event ini sebagai Selesai? Status tidak bisa diubah kembali ke Aktif.";
-      document.getElementById("modalBackdrop").classList.remove("hidden");
-      document.getElementById("modalConfirmBtn").onclick = async () => {
-        closeModal();
-        try {
-          await writeAPI("tutupEvent", { eventId: eventAktifId });
-          await refreshDetail();
-        } catch (err) { alert("❌ " + err.message); }
-      };
-    }
-
-    // ── EXPORT EXCEL ───────────────────────────────────────
-    function exportKeuanganExcel() {
-      const rows = [];
-      document.querySelectorAll("#tblKeuangan tr").forEach(tr => {
-        const cols = tr.querySelectorAll("td");
-        if (cols.length < 4) return;
-        rows.push({
-          "Tanggal"    : cols[0].textContent.trim(),
-          "Jenis"      : cols[1].textContent.trim(),
-          "Nominal"    : cols[2].textContent.trim(),
-          "Keterangan" : cols[3].textContent.trim()
-        });
-      });
-      if (!rows.length) { alert("Tidak ada data untuk diexport."); return; }
-
-      const nama  = eventAktifData?.event?.nama || "Event";
-      let csv = Object.keys(rows[0]).join(",") + "\n";
-      rows.forEach(r => { csv += Object.values(r).map(v => `"${v}"`).join(",") + "\n"; });
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url  = URL.createObjectURL(blob);
-      const a    = document.createElement("a");
-      a.href = url; a.download = "Keuangan_" + nama.replace(/\s+/g,"_") + ".csv";
-      a.click(); URL.revokeObjectURL(url);
-    }
-
-    // ── INIT ───────────────────────────────────────────────
+    // ── INIT ─────────────────────────────────────────────────
     loadDaftarEvent();
-    // Set tanggal default form buat event
-    document.getElementById("evTglMulai").value = new Date().toISOString().split("T")[0];
   </script>
 </body>
 </html>
