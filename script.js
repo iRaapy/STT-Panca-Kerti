@@ -1506,13 +1506,25 @@ async function loadDaftarSesiQR() {
         <td>${r.kategori}</td>
         <td>${r.tempat}</td>
         <td><span class="status-badge ${r.statusSesi === 'Aktif' ? 'hadir' : 'alfa'}">${r.statusSesi}</span></td>
-        <td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap;">
           ${r.statusSesi === 'Aktif'
-            ? `<button class="btn-hapus" onclick="konfirmasiTutupSesi('${r.kode}')">Tutup</button>`
+            ? `<button class="btn-secondary-sm" style="font-size:.75rem;" onclick="tampilkanQR('${r.kode}','${r.tanggal}','${r.kategori}','${r.tempat}')">🔍 QR</button>
+               <button class="btn-hapus" onclick="konfirmasiTutupSesi('${r.kode}')">Tutup</button>`
             : `<span style="color:var(--muted);font-size:.78rem;">—</span>`}
         </td>
       </tr>
     `).join("");
+
+    // Auto-tampilkan QR sesi yang paling baru dan masih Aktif
+    const sesiAktif = rows.find(r => r.statusSesi === 'Aktif');
+    if (sesiAktif && !sesiQRTerakhir) {
+      // Hanya auto-tampil kalau belum ada QR yang sedang ditampilkan
+      tampilkanQR(sesiAktif.kode, sesiAktif.tanggal, sesiAktif.kategori, sesiAktif.tempat);
+    } else if (sesiAktif && sesiQRTerakhir?.kode !== sesiAktif.kode) {
+      // Kalau sesi aktif berbeda dari yang sedang ditampilkan, update
+      tampilkanQR(sesiAktif.kode, sesiAktif.tanggal, sesiAktif.kategori, sesiAktif.tempat);
+    }
+
   } catch (err) {
     tbody.innerHTML = `<tr><td colspan="6" class="empty-row">❌ Error: ${err.message}</td></tr>`;
   }
