@@ -26,12 +26,7 @@
       --shadow:  0 4px 24px rgba(0,0,0,.08);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Inter', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
 
     /* TOPBAR */
     .topbar {
@@ -42,226 +37,224 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      position: sticky; top: 0; z-index: 100;
       box-shadow: 0 2px 12px rgba(0,0,0,.2);
     }
     .topbar-brand { display: flex; align-items: center; gap: 10px; }
-    .topbar-brand img {
-      width: 36px; height: 36px;
-      object-fit: contain;
-      background: #fff;
-      border-radius: 8px;
-      padding: 3px;
-    }
+    .topbar-brand img { width: 36px; height: 36px; object-fit: contain; background: #fff; border-radius: 8px; padding: 3px; }
     .topbar-brand h1 { font-size: .95rem; font-weight: 700; }
     .topbar-brand p  { font-size: .68rem; opacity: .7; }
     .topbar-back {
-      padding: 7px 14px;
-      border: 1.5px solid rgba(255,255,255,.3);
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: .82rem;
-      font-weight: 600;
-      cursor: pointer;
-      color: #fff;
-      background: transparent;
-      transition: background .15s;
-      display: none;
+      padding: 7px 14px; border: 1.5px solid rgba(255,255,255,.3); border-radius: 8px;
+      font-family: inherit; font-size: .82rem; font-weight: 600; cursor: pointer;
+      color: #fff; background: transparent; transition: background .15s; display: none;
     }
     .topbar-back:hover { background: rgba(255,255,255,.1); }
     .topbar-back.show  { display: block; }
 
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 24px 20px;
-    }
+    .container { max-width: 1000px; margin: 0 auto; padding: 24px 20px; }
 
     /* PAGE */
     .page { display: none; }
     .page.active { display: block; }
-
     .page-header { margin-bottom: 20px; }
     .page-title    { font-size: 1.3rem; font-weight: 800; color: var(--navy); }
     .page-subtitle { font-size: .82rem; color: var(--muted); margin-top: 3px; }
 
     /* CARD */
-    .card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
+    .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 16px; }
     .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
     }
     .card-title { font-size: .95rem; font-weight: 700; color: var(--navy); }
+
+    /* BADGE */
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: .72rem; font-weight: 700; }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-gray  { background: var(--border);   color: var(--muted); }
+    .badge-navy  { background: #EEF2FF;          color: var(--navy); }
 
     /* EVENT GRID */
     .event-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 14px;
-      padding: 16px 20px;
+      gap: 14px; padding: 16px 20px;
     }
     .event-card {
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      cursor: pointer;
-      transition: border-color .15s, box-shadow .15s, transform .1s;
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 16px;
+      cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .1s;
     }
-    .event-card:hover {
-      border-color: var(--navy);
-      box-shadow: 0 4px 16px rgba(0,0,0,.1);
-      transform: translateY(-1px);
-    }
-    .event-card.aktif { border-left: 4px solid var(--gold); }
+    .event-card:hover { border-color: var(--navy); box-shadow: 0 4px 16px rgba(0,0,0,.1); transform: translateY(-1px); }
+    .event-card.aktif   { border-left: 4px solid var(--gold); }
     .event-card.selesai { opacity: .65; }
     .event-card-nama { font-weight: 700; color: var(--navy); font-size: .95rem; margin-bottom: 6px; }
     .event-card-info { font-size: .78rem; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
 
-    /* BADGE */
-    .badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 20px;
-      font-size: .72rem;
-      font-weight: 700;
-    }
-    .badge-green { background: var(--green-bg); color: var(--green); }
-    .badge-gray  { background: var(--border);   color: var(--muted); }
-    .badge-navy  { background: #EEF2FF;          color: var(--navy); }
-
     /* DETAIL HERO */
     .detail-hero {
       background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
-      color: #fff;
-      border-radius: var(--radius);
-      padding: 22px 24px;
-      margin-bottom: 18px;
+      color: #fff; border-radius: var(--radius); padding: 22px 24px; margin-bottom: 18px;
     }
     .detail-hero h2 { font-size: 1.2rem; font-weight: 800; margin-bottom: 4px; }
     .detail-hero p  { font-size: .82rem; opacity: .8; }
-    .detail-hero-meta {
-      display: flex;
-      gap: 20px;
-      margin-top: 14px;
-      flex-wrap: wrap;
-    }
+    .detail-hero-meta { display: flex; gap: 20px; margin-top: 14px; flex-wrap: wrap; }
     .meta-item .label { font-size: .7rem; opacity: .7; text-transform: uppercase; letter-spacing:.04em; }
     .meta-item .val   { font-size: .95rem; font-weight: 700; margin-top: 2px; }
     .hero-actions { margin-top: 14px; display: flex; gap: 8px; }
     .btn-outline-white {
-      padding: 7px 14px;
-      border: 1.5px solid rgba(255,255,255,.5);
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: .8rem;
-      font-weight: 600;
-      color: #fff;
-      background: transparent;
-      cursor: pointer;
-      transition: background .15s;
+      padding: 7px 14px; border: 1.5px solid rgba(255,255,255,.5); border-radius: 8px;
+      font-family: inherit; font-size: .8rem; font-weight: 600; color: #fff;
+      background: transparent; cursor: pointer; transition: background .15s;
     }
     .btn-outline-white:hover { background: rgba(255,255,255,.12); }
 
     /* TABS */
-    .tabs {
-      display: flex;
-      border-bottom: 2px solid var(--border);
-      padding: 0 20px;
-      margin-bottom: 0;
-    }
+    .tabs { display: flex; border-bottom: 2px solid var(--border); padding: 0 20px; }
     .tab-btn {
-      padding: 11px 16px;
-      font-size: .85rem;
-      font-weight: 600;
-      color: var(--muted);
-      background: none;
-      border: none;
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-      margin-bottom: -2px;
-      transition: color .15s, border-color .15s;
+      padding: 11px 16px; font-size: .85rem; font-weight: 600; color: var(--muted);
+      background: none; border: none; cursor: pointer; border-bottom: 3px solid transparent;
+      margin-bottom: -2px; transition: color .15s, border-color .15s;
     }
     .tab-btn.active { color: var(--navy); border-bottom-color: var(--navy); }
 
-    /* QR GRID */
-    .qr-grid {
+    /* DAFTAR NAMA (list, bukan grid QR) */
+    .nama-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-      gap: 16px;
-      padding: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      padding: 16px 20px;
     }
-    .qr-card {
+    .nama-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 12px;
-      text-align: center;
-      transition: box-shadow .15s;
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color .15s, background .15s, transform .1s;
     }
-    .qr-card:hover { box-shadow: var(--shadow); }
-    .qr-box {
-      width: 136px; height: 136px;
-      margin: 0 auto;
-      background: var(--bg);
-      border-radius: 8px;
-      overflow: hidden;
+    .nama-card:hover {
+      border-color: var(--navy);
+      background: #F0F4FF;
+      transform: translateY(-1px);
+    }
+    .nama-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--navy);
+      color: #fff; font-weight: 700; font-size: .9rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .nama-text { flex: 1; }
+    .nama-text strong { display: block; font-size: .88rem; color: var(--navy); }
+    .nama-text span   { font-size: .72rem; color: var(--muted); }
+    .nama-arrow { font-size: .8rem; color: var(--muted); }
+
+    /* HALAMAN QR PERSONAL */
+    .qr-personal-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 20px 40px;
+    }
+    .qr-personal-logo {
+      width: 56px; height: 56px;
+      object-fit: contain;
+      background: var(--navy);
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 16px;
+    }
+    .qr-personal-event {
+      font-size: .8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-align: center;
+    }
+    .qr-personal-nama {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .qr-personal-box {
+      width: 280px; height: 280px;
+      background: #fff;
+      border: 3px solid var(--navy);
+      border-radius: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(30,43,74,.15);
+      margin-bottom: 20px;
     }
-    .qr-box img { width: 100%; height: 100%; }
-    .qr-nama { font-weight: 700; font-size: .85rem; color: var(--navy); margin-top: 10px; }
-    .qr-kode { font-family: monospace; font-size: .68rem; color: var(--muted); margin-top: 2px; }
-
-    /* TABEL ANGGOTA */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 11px 14px; text-align: left; font-size: .84rem; }
-    th {
-      font-size: .72rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: .05em; color: var(--muted);
-      background: var(--bg); border-bottom: 1px solid var(--border);
-    }
-    td { border-bottom: 1px solid var(--border); }
-    tr:last-child td { border-bottom: none; }
-    .empty-row { text-align: center; color: var(--muted); padding: 28px !important; font-style: italic; }
-
-    /* KEUANGAN SUMMARY */
-    .keu-summary {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      padding: 16px 20px;
-    }
-    @media (max-width: 480px) { .keu-summary { grid-template-columns: 1fr; } }
-    .keu-stat {
+    .qr-personal-box img { width: 100%; height: 100%; }
+    .qr-personal-kode {
+      font-family: monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      color: var(--navy);
       background: var(--bg);
       border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      border-radius: 8px;
+      padding: 8px 20px;
+      margin-bottom: 8px;
+    }
+    .qr-personal-hint {
+      font-size: .75rem;
+      color: var(--muted);
+      margin-bottom: 28px;
       text-align: center;
     }
+    .btn-print {
+      padding: 12px 28px;
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: .9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+    .btn-print:hover { opacity: .85; }
+
+    /* KEUANGAN */
+    .keu-summary {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 12px; padding: 16px 20px;
+    }
+    @media (max-width: 480px) { .keu-summary { grid-template-columns: 1fr; } }
+    .keu-stat { background: var(--bg); border: 1.5px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
     .keu-stat-label { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing:.05em; }
     .keu-stat-value { font-size: 1.1rem; font-weight: 800; color: var(--navy); margin-top: 4px; }
     .keu-stat-value.green { color: var(--green); }
     .keu-stat-value.red   { color: var(--red); }
 
+    /* TABLE */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 11px 14px; text-align: left; font-size: .84rem; }
+    th { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: var(--bg); border-bottom: 1px solid var(--border); }
+    td { border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    .empty-row { text-align: center; color: var(--muted); padding: 28px !important; font-style: italic; }
+
     .loading-text { text-align: center; color: var(--muted); padding: 32px; font-style: italic; }
     .error-text   { text-align: center; color: var(--red);   padding: 24px; }
+    .hidden { display: none !important; }
 
     /* PRINT */
     @media print {
-      .topbar, .hero-actions, .tabs, .no-print { display: none !important; }
-      .qr-grid { grid-template-columns: repeat(4, 1fr); }
+      .topbar, .hero-actions, .tabs, .btn-print, .no-print { display: none !important; }
+      .qr-personal-wrap { padding: 16px; }
+      .qr-personal-box { width: 240px; height: 240px; box-shadow: none; }
     }
   </style>
 </head>
@@ -276,33 +269,30 @@
         <p>Info Panitia Event</p>
       </div>
     </div>
-    <button class="topbar-back" id="btnBack" onclick="kembali()">← Kembali</button>
+    <button class="topbar-back" id="btnBack" onclick="goBack()">← Kembali</button>
   </div>
 
   <div class="container">
 
-    <!-- ══ DAFTAR EVENT ══ -->
+    <!-- ══ HALAMAN 1: DAFTAR EVENT ══ -->
     <div class="page active" id="page-daftar">
       <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;">
         <div>
           <h1 class="page-title">Daftar Event</h1>
           <p class="page-subtitle">Pilih event untuk melihat anggota panitia dan keuangan</p>
         </div>
-        <button class="btn-outline-white no-print" style="color:var(--navy);border-color:var(--border);background:var(--surface);padding:7px 14px;border-radius:8px;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;" onclick="loadDaftarEvent()">↻ Refresh</button>
+        <button class="btn-outline-white no-print"
+          style="color:var(--navy);border-color:var(--border);background:var(--surface);padding:7px 14px;border-radius:8px;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;"
+          onclick="loadDaftarEvent()">↻ Refresh</button>
       </div>
-
-      <div class="card" id="cardEventGrid">
-        <div id="eventGrid">
-          <p class="loading-text">Memuat data event...</p>
-        </div>
+      <div class="card">
+        <div id="eventGrid"><p class="loading-text">Memuat data event...</p></div>
       </div>
     </div>
 
-    <!-- ══ DETAIL EVENT ══ -->
+    <!-- ══ HALAMAN 2: DETAIL EVENT (daftar nama + keuangan) ══ -->
     <div class="page" id="page-detail">
-
-      <!-- Hero info event -->
-      <div class="detail-hero" id="detailHero">
+      <div class="detail-hero">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
           <div>
             <h2 id="detailNama">—</h2>
@@ -311,53 +301,26 @@
           <span class="badge" id="detailStatus">—</span>
         </div>
         <div class="detail-hero-meta">
-          <div class="meta-item">
-            <div class="label">Tanggal Mulai</div>
-            <div class="val" id="detailTglMulai">—</div>
-          </div>
-          <div class="meta-item">
-            <div class="label">Tanggal Selesai</div>
-            <div class="val" id="detailTglSelesai">—</div>
-          </div>
-          <div class="meta-item">
-            <div class="label">Anggota Panitia</div>
-            <div class="val" id="detailJmlPanitia">—</div>
-          </div>
-        </div>
-        <div class="hero-actions no-print">
-          <button class="btn-outline-white" onclick="window.print()">🖨 Cetak QR Panitia</button>
+          <div class="meta-item"><div class="label">Tanggal Mulai</div><div class="val" id="detailTglMulai">—</div></div>
+          <div class="meta-item"><div class="label">Tanggal Selesai</div><div class="val" id="detailTglSelesai">—</div></div>
+          <div class="meta-item"><div class="label">Anggota Panitia</div><div class="val" id="detailJmlPanitia">—</div></div>
         </div>
       </div>
 
-      <!-- Tab -->
-      <div class="tabs no-print">
-        <button class="tab-btn active" id="tabPanitia"  onclick="switchTab('panitia')">👥 Anggota & QR Code</button>
+      <div class="tabs">
+        <button class="tab-btn active" id="tabPanitia"  onclick="switchTab('panitia')">👥 Anggota Panitia</button>
         <button class="tab-btn"        id="tabKeuangan" onclick="switchTab('keuangan')">💰 Keuangan Event</button>
       </div>
 
-      <!-- Panel Panitia -->
+      <!-- Panel Panitia: hanya daftar nama -->
       <div id="panelPanitia">
         <div class="card" style="margin-top:16px;">
           <div class="card-header">
-            <h3 class="card-title">QR Code Anggota Panitia</h3>
+            <h3 class="card-title">Klik nama untuk lihat QR Code</h3>
             <span class="badge badge-navy" id="badgeJml">0 orang</span>
           </div>
-          <div id="qrGrid" class="qr-grid">
+          <div id="namaList" class="nama-list">
             <p class="loading-text" style="grid-column:1/-1;">Memuat data...</p>
-          </div>
-        </div>
-
-        <div class="card no-print">
-          <div class="card-header"><h3 class="card-title">Daftar Anggota</h3></div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>No</th><th>Nama</th><th>Kode QR</th></tr>
-              </thead>
-              <tbody id="tblPanitia">
-                <tr><td colspan="3" class="empty-row">Memuat...</td></tr>
-              </tbody>
-            </table>
           </div>
         </div>
       </div>
@@ -366,44 +329,47 @@
       <div id="panelKeuangan" class="hidden">
         <div class="card" style="margin-top:16px;">
           <div class="keu-summary">
-            <div class="keu-stat">
-              <div class="keu-stat-label">Pemasukan</div>
-              <div class="keu-stat-value green" id="keuPemasukan">Rp 0</div>
-            </div>
-            <div class="keu-stat">
-              <div class="keu-stat-label">Pengeluaran</div>
-              <div class="keu-stat-value red" id="keuPengeluaran">Rp 0</div>
-            </div>
-            <div class="keu-stat">
-              <div class="keu-stat-label">Saldo</div>
-              <div class="keu-stat-value" id="keuSaldo">Rp 0</div>
-            </div>
+            <div class="keu-stat"><div class="keu-stat-label">Pemasukan</div><div class="keu-stat-value green" id="keuPemasukan">Rp 0</div></div>
+            <div class="keu-stat"><div class="keu-stat-label">Pengeluaran</div><div class="keu-stat-value red" id="keuPengeluaran">Rp 0</div></div>
+            <div class="keu-stat"><div class="keu-stat-label">Saldo</div><div class="keu-stat-value" id="keuSaldo">Rp 0</div></div>
           </div>
         </div>
-
         <div class="card">
           <div class="card-header"><h3 class="card-title">Riwayat Transaksi</h3></div>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr><th>Tanggal</th><th>Jenis</th><th>Nominal</th><th>Keterangan</th></tr>
-              </thead>
-              <tbody id="tblKeuangan">
-                <tr><td colspan="4" class="empty-row">Memuat...</td></tr>
-              </tbody>
+              <thead><tr><th>Tanggal</th><th>Jenis</th><th>Nominal</th><th>Keterangan</th></tr></thead>
+              <tbody id="tblKeuangan"><tr><td colspan="4" class="empty-row">Memuat...</td></tr></tbody>
             </table>
           </div>
         </div>
       </div>
+    </div>
 
-    </div><!-- end page-detail -->
+    <!-- ══ HALAMAN 3: QR PERSONAL ══ -->
+    <div class="page" id="page-qr">
+      <div class="card">
+        <div class="qr-personal-wrap">
+          <img src="logo.png" alt="Logo" class="qr-personal-logo" onerror="this.style.display='none'" />
+          <div class="qr-personal-event" id="qrEventNama">—</div>
+          <div class="qr-personal-nama" id="qrAnggotaNama">—</div>
+          <div class="qr-personal-box" id="qrBox"></div>
+          <div class="qr-personal-kode" id="qrKode">—</div>
+          <div class="qr-personal-hint">Tunjukkan QR ini saat scan presensi</div>
+          <button class="btn-print no-print" onclick="window.print()">🖨 Cetak QR Code</button>
+        </div>
+      </div>
+    </div>
 
   </div><!-- end container -->
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbwBRo4fxw7qtrN4itNXFqsK_ZRrWxqhot6__qdFa68pg-emJ6gB_Fj9cBw6KXIyK3bm/exec";
 
-    let eventAktifId = null;
+    let eventAktifId   = null;
+    let eventAktifNama = "";
+    let panitiaCache   = [];
+    let navStack       = []; // ['daftar', 'detail', 'qr']
 
     // ── API ──────────────────────────────────────────────────
     async function fetchAPI(action, params = {}) {
@@ -420,140 +386,144 @@
     }
 
     // ── HELPERS ──────────────────────────────────────────────
-    function formatRp(n) {
-      return "Rp " + (parseFloat(n) || 0).toLocaleString("id-ID");
-    }
+    function formatRp(n)  { return "Rp " + (parseFloat(n)||0).toLocaleString("id-ID"); }
     function formatTgl(s) {
       if (!s) return "—";
       const d = new Date(s + "T00:00:00");
       const b = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
       return d.getDate() + " " + b[d.getMonth()] + " " + d.getFullYear();
     }
+    function inisial(nama) {
+      return nama.split(" ").slice(0, 2).map(w => w[0]).join("").toUpperCase();
+    }
 
     // ── NAVIGASI ─────────────────────────────────────────────
-    function kembali() {
-      document.getElementById("page-detail").classList.remove("active");
-      document.getElementById("page-daftar").classList.add("active");
-      document.getElementById("btnBack").classList.remove("show");
+    function showPage(name) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById("page-" + name).classList.add("active");
+      document.getElementById("btnBack").classList.toggle("show", name !== "daftar");
     }
 
-    function bukaDetail(eventId) {
-      eventAktifId = eventId;
-      document.getElementById("page-daftar").classList.remove("active");
-      document.getElementById("page-detail").classList.add("active");
-      document.getElementById("btnBack").classList.add("show");
-      switchTab("panitia");
-      loadDetailEvent();
+    function goBack() {
+      navStack.pop();
+      const prev = navStack[navStack.length - 1] || "daftar";
+      showPage(prev);
     }
 
-    function switchTab(tab) {
-      document.getElementById("tabPanitia").classList.toggle("active",  tab === "panitia");
-      document.getElementById("tabKeuangan").classList.toggle("active", tab === "keuangan");
-      document.getElementById("panelPanitia").classList.toggle("hidden",  tab !== "panitia");
-      document.getElementById("panelKeuangan").classList.toggle("hidden", tab !== "keuangan");
-      if (tab === "keuangan") loadKeuanganEvent();
+    function navTo(name) {
+      navStack.push(name);
+      showPage(name);
     }
 
     // ── DAFTAR EVENT ─────────────────────────────────────────
     async function loadDaftarEvent() {
+      navStack = ["daftar"];
+      showPage("daftar");
       document.getElementById("eventGrid").innerHTML = `<p class="loading-text">Memuat data event...</p>`;
       try {
         const result = await fetchAPI("getDaftarEvent");
         const data   = result.data || [];
-
         if (!data.length) {
-          document.getElementById("eventGrid").innerHTML =
-            `<p class="loading-text">Belum ada event yang tersedia.</p>`;
+          document.getElementById("eventGrid").innerHTML = `<p class="loading-text">Belum ada event.</p>`;
           return;
         }
-
         document.getElementById("eventGrid").innerHTML =
           `<div class="event-grid">` +
           data.map(e => `
-            <div class="event-card ${e.status === "Aktif" ? "aktif" : "selesai"}"
-                 onclick="bukaDetail('${e.id}')">
+            <div class="event-card ${e.status==="Aktif"?"aktif":"selesai"}" onclick="bukaDetail('${e.id}','${e.nama.replace(/'/g,"\\'")}')">
               <div class="event-card-nama">${e.nama}</div>
               <div class="event-card-info">
-                <span>📅 ${formatTgl(e.tanggalMulai)}${e.tanggalSelesai && e.tanggalSelesai !== e.tanggalMulai ? " – " + formatTgl(e.tanggalSelesai) : ""}</span>
-                ${e.lokasi ? `<span>📍 ${e.lokasi}</span>` : ""}
-                <span>👥 ${e.jumlahPanitia || 0} anggota panitia</span>
+                <span>📅 ${formatTgl(e.tanggalMulai)}${e.tanggalSelesai&&e.tanggalSelesai!==e.tanggalMulai?" – "+formatTgl(e.tanggalSelesai):""}</span>
+                ${e.lokasi?`<span>📍 ${e.lokasi}</span>`:""}
+                <span>👥 ${e.jumlahPanitia||0} anggota panitia</span>
               </div>
-              <div style="margin-top:8px;">
-                <span class="badge ${e.status === "Aktif" ? "badge-green" : "badge-gray"}">${e.status}</span>
-              </div>
+              <div style="margin-top:8px;"><span class="badge ${e.status==="Aktif"?"badge-green":"badge-gray"}">${e.status}</span></div>
             </div>`).join("") +
           `</div>`;
       } catch (err) {
-        document.getElementById("eventGrid").innerHTML =
-          `<p class="error-text">❌ Gagal memuat: ${err.message}</p>`;
+        document.getElementById("eventGrid").innerHTML = `<p class="error-text">❌ ${err.message}</p>`;
       }
     }
 
     // ── DETAIL EVENT ─────────────────────────────────────────
-    async function loadDetailEvent() {
-      document.getElementById("qrGrid").innerHTML     = `<p class="loading-text" style="grid-column:1/-1;">Memuat...</p>`;
-      document.getElementById("tblPanitia").innerHTML = `<tr><td colspan="3" class="empty-row">Memuat...</td></tr>`;
+    async function bukaDetail(eventId, eventNama) {
+      eventAktifId   = eventId;
+      eventAktifNama = eventNama;
+      navTo("detail");
+      switchTab("panitia");
+      document.getElementById("namaList").innerHTML = `<p class="loading-text" style="grid-column:1/-1;">Memuat...</p>`;
 
       try {
-        const result = await fetchAPI("getDetailEvent", { eventId: eventAktifId });
+        const result = await fetchAPI("getDetailEvent", { eventId });
         const { event, panitia } = result.data;
+        panitiaCache = panitia || [];
 
         // Hero
-        document.getElementById("detailNama").textContent      = event.nama;
-        document.getElementById("detailLokasi").textContent    = event.lokasi || "Lokasi belum ditentukan";
-        document.getElementById("detailTglMulai").textContent  = formatTgl(event.tanggalMulai);
-        document.getElementById("detailTglSelesai").textContent= formatTgl(event.tanggalSelesai);
-        document.getElementById("detailJmlPanitia").textContent= (panitia || []).length + " orang";
-        document.getElementById("badgeJml").textContent        = (panitia || []).length + " orang";
-
+        document.getElementById("detailNama").textContent       = event.nama;
+        document.getElementById("detailLokasi").textContent     = event.lokasi || "Lokasi belum ditentukan";
+        document.getElementById("detailTglMulai").textContent   = formatTgl(event.tanggalMulai);
+        document.getElementById("detailTglSelesai").textContent = formatTgl(event.tanggalSelesai);
+        document.getElementById("detailJmlPanitia").textContent = panitiaCache.length + " orang";
+        document.getElementById("badgeJml").textContent         = panitiaCache.length + " orang";
         const st = document.getElementById("detailStatus");
         st.textContent = event.status;
-        st.className   = "badge " + (event.status === "Aktif" ? "badge-green" : "badge-gray");
+        st.className   = "badge " + (event.status==="Aktif"?"badge-green":"badge-gray");
 
-        // QR grid
-        if (!panitia || !panitia.length) {
-          document.getElementById("qrGrid").innerHTML =
+        // Daftar nama
+        if (!panitiaCache.length) {
+          document.getElementById("namaList").innerHTML =
             `<p class="empty-row" style="grid-column:1/-1;">Belum ada anggota panitia terdaftar.</p>`;
-          document.getElementById("tblPanitia").innerHTML =
-            `<tr><td colspan="3" class="empty-row">Belum ada data.</td></tr>`;
           return;
         }
 
-        document.getElementById("qrGrid").innerHTML = panitia.map(p => `
-          <div class="qr-card">
-            <div class="qr-box" id="qr-${p.id}"></div>
-            <div class="qr-nama">${p.nama}</div>
-            <div class="qr-kode">${p.kodeQR}</div>
+        document.getElementById("namaList").innerHTML = panitiaCache.map(p => `
+          <div class="nama-card" onclick="bukaQR('${p.id}')">
+            <div class="nama-avatar">${inisial(p.nama)}</div>
+            <div class="nama-text">
+              <strong>${p.nama}</strong>
+              <span>${p.kodeQR}</span>
+            </div>
+            <div class="nama-arrow">›</div>
           </div>`).join("");
 
-        // Generate QR codes
-        panitia.forEach(p => {
-          const box = document.getElementById("qr-" + p.id);
-          if (!box) return;
-          try {
-            new QRCode(box, {
-              text: p.kodeQR,
-              width: 132, height: 132,
-              colorDark: "#1E2B4A", colorLight: "#ffffff",
-              correctLevel: QRCode.CorrectLevel.M
-            });
-          } catch (_) {
-            box.innerHTML = `<img src="https://chart.googleapis.com/chart?cht=qr&chs=132x132&chl=${encodeURIComponent(p.kodeQR)}&chco=1E2B4A" style="width:100%;height:100%;" />`;
-          }
-        });
-
-        // Tabel
-        document.getElementById("tblPanitia").innerHTML = panitia.map((p, i) => `
-          <tr>
-            <td>${i + 1}</td>
-            <td><strong>${p.nama}</strong></td>
-            <td><code style="background:var(--bg);padding:2px 8px;border-radius:5px;font-size:.8rem;">${p.kodeQR}</code></td>
-          </tr>`).join("");
-
       } catch (err) {
-        document.getElementById("qrGrid").innerHTML =
-          `<p class="error-text" style="grid-column:1/-1;">❌ ${err.message}</p>`;
+        document.getElementById("namaList").innerHTML = `<p class="error-text" style="grid-column:1/-1;">❌ ${err.message}</p>`;
       }
+    }
+
+    // ── QR PERSONAL ──────────────────────────────────────────
+    function bukaQR(panitiaId) {
+      const p = panitiaCache.find(x => x.id === panitiaId);
+      if (!p) return;
+
+      document.getElementById("qrEventNama").textContent   = eventAktifNama;
+      document.getElementById("qrAnggotaNama").textContent = p.nama;
+      document.getElementById("qrKode").textContent        = p.kodeQR;
+
+      // Clear & generate QR
+      const box = document.getElementById("qrBox");
+      box.innerHTML = "";
+      try {
+        new QRCode(box, {
+          text: p.kodeQR,
+          width: 274, height: 274,
+          colorDark: "#1E2B4A", colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch (_) {
+        box.innerHTML = `<img src="https://chart.googleapis.com/chart?cht=qr&chs=274x274&chl=${encodeURIComponent(p.kodeQR)}&chco=1E2B4A" style="width:100%;height:100%;" />`;
+      }
+
+      navTo("qr");
+    }
+
+    // ── SWITCH TAB ───────────────────────────────────────────
+    function switchTab(tab) {
+      document.getElementById("tabPanitia").classList.toggle("active",  tab==="panitia");
+      document.getElementById("tabKeuangan").classList.toggle("active", tab==="keuangan");
+      document.getElementById("panelPanitia").classList.toggle("hidden",  tab!=="panitia");
+      document.getElementById("panelKeuangan").classList.toggle("hidden", tab!=="keuangan");
+      if (tab === "keuangan") loadKeuanganEvent();
     }
 
     // ── KEUANGAN ─────────────────────────────────────────────
@@ -566,29 +536,25 @@
 
         document.getElementById("keuPemasukan").textContent  = formatRp(d.totalPemasukan);
         document.getElementById("keuPengeluaran").textContent = formatRp(d.totalPengeluaran);
-        const saldo   = d.totalPemasukan - d.totalPengeluaran;
-        const saldoEl = document.getElementById("keuSaldo");
-        saldoEl.textContent = formatRp(saldo);
-        saldoEl.className   = "keu-stat-value " + (saldo >= 0 ? "green" : "red");
+        const saldo = d.totalPemasukan - d.totalPengeluaran;
+        const sEl   = document.getElementById("keuSaldo");
+        sEl.textContent = formatRp(saldo);
+        sEl.className   = "keu-stat-value " + (saldo >= 0 ? "green" : "red");
 
-        const transaksi = (d.transaksi || []).filter(t => t.jenis !== "__LOCKED__");
-        if (!transaksi.length) {
+        const rows = (d.transaksi||[]).filter(t => t.jenis !== "__LOCKED__");
+        if (!rows.length) {
           document.getElementById("tblKeuangan").innerHTML =
             `<tr><td colspan="4" class="empty-row">Belum ada transaksi keuangan.</td></tr>`;
           return;
         }
-        document.getElementById("tblKeuangan").innerHTML = transaksi.map(t => `
+        document.getElementById("tblKeuangan").innerHTML = rows.map(t => `
           <tr>
-            <td>${t.tanggal || "—"}</td>
-            <td>
-              <span style="padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;
-                background:${t.jenis==="Pemasukan" ? "var(--green-bg)" : "var(--red-bg)"};
-                color:${t.jenis==="Pemasukan" ? "var(--green)" : "var(--red)"};">
-                ${t.jenis}
-              </span>
-            </td>
+            <td>${t.tanggal||"—"}</td>
+            <td><span style="padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;
+              background:${t.jenis==="Pemasukan"?"var(--green-bg)":"var(--red-bg)"};
+              color:${t.jenis==="Pemasukan"?"var(--green)":"var(--red)"};">${t.jenis}</span></td>
             <td><strong>${formatRp(t.nominal)}</strong></td>
-            <td>${t.keterangan || "—"}</td>
+            <td>${t.keterangan||"—"}</td>
           </tr>`).join("");
       } catch (err) {
         document.getElementById("tblKeuangan").innerHTML =
