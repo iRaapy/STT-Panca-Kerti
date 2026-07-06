@@ -535,9 +535,9 @@ function closeModal() {
 }
 
 async function eksekusiHapus() {
-  const { type, id } = pendingDelete;
+  const { type, id } = pendingDelete; // simpan dulu sebelum closeModal mereset
   if (!type || !id) return;
-  closeModal();
+  closeModal(); // reset pendingDelete SETELAH menyimpan type & id di atas
 
   const actionMap = { absensi: "hapusAbsensi", keuangan: "hapusKeuangan", anggota: "hapusAnggota" };
   try {
