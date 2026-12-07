@@ -146,21 +146,24 @@ function setLoading(btnId, loading) {
 // ═══ DASHBOARD ════════════════════════════════════════════
 async function loadDashboard() {
   try {
-    const [keu, trx, abs, ang, gab] = await Promise.all([
+    const [keu, trx, abs, ang] = await Promise.all([
       fetchAPI("getRingkasan"),
       fetchAPI("getKeuangan"),
       fetchAPI("getAbsensi"),
-      fetchAPI("getAnggota"),
-      ambilKeuanganEventGabungan()
+      fetchAPI("getAnggota")
     ]);
 
     if (keu.data) {
-      // Total kas utama + keuangan event yang sedang berjalan
-      const masuk  = (Number(keu.data.totalPemasukan)   || 0) + gab.livePemasukan;
-      const keluar = (Number(keu.data.totalPengeluaran) || 0) + gab.livePengeluaran;
-      document.getElementById("dashSaldo").textContent       = formatRupiah(masuk - keluar);
-      document.getElementById("dashPemasukan").textContent   = formatRupiah(masuk);
-      document.getElementById("dashPengeluaran").textContent = formatRupiah(keluar);
+      // Tampilkan kas utama dulu, lalu tambahkan keuangan event berjalan setelah termuat
+      const tampil = gab => {
+        const masuk  = (Number(keu.data.totalPemasukan)   || 0) + gab.livePemasukan;
+        const keluar = (Number(keu.data.totalPengeluaran) || 0) + gab.livePengeluaran;
+        document.getElementById("dashSaldo").textContent       = formatRupiah(masuk - keluar);
+        document.getElementById("dashPemasukan").textContent   = formatRupiah(masuk);
+        document.getElementById("dashPengeluaran").textContent = formatRupiah(keluar);
+      };
+      tampil({ livePemasukan: 0, livePengeluaran: 0 });
+      ambilKeuanganEventGabungan().then(tampil).catch(() => {});
     }
     document.getElementById("dashAbsensiCount").textContent = (abs.data || []).length + " record";
     document.getElementById("dashAnggotaCount").textContent = (ang.data || []).length + " orang";
@@ -472,79 +475,126 @@ async function submitKeuangan() {
 // tetap dipisah (tabel "Rincian Keuangan Event"). Event yang SUDAH disubmit
 // (terkunci) ringkasannya sudah tercatat di kas utama, jadi rinciannya tetap
 // ditampilkan namun TIDAK dihitung lagi (supaya tidak dobel).
-async function ambilKeuanganEventGabungan() {
-  const kosong = { events: [], livePemasukan: 0, livePengeluaran: 0 };
-  try {
-    const list = (await fetchAPI("getDaftarEvent")).data || [];
-    const hasil = await Promise.all(list.map(async ev => {
-      try {
-        const r = await fetchAPI("getKeuanganEvent", { eventId: ev.id });
-        const d = r.data || {};
-        const transaksi = (d.transaksi || [])
-          .filter(t => t.jenis !== "__LOCKED__")
-          .sort((a, b) => new Date(a.tanggal) - new Date(b.tanggal));
-        if (!transaksi.length) return null;
-        let pemasukan = 0, pengeluaran = 0;
-        transaksi.forEach(t => {
-          const n = Number(t.nominal) || 0;
-          if (t.jenis === "Pemasukan") pemasukan += n; else pengeluaran += n;
-        });
-        return { id: ev.id, nama: ev.nama, terkunci: !!d.terkunci, transaksi, pemasukan, pengeluaran };
-      } catch (e) { return null; }
-    }));
-    const events = hasil.filter(Boolean);
-    const live = events.filter(e => !e.terkunci);
-    return {
-      events,
-      livePemasukan  : live.reduce((a, e) => a + e.pemasukan, 0),
-      livePengeluaran: live.reduce((a, e) => a + e.pengeluaran, 0)
-    };
-  } catch (e) {
-    console.error("Gagal memuat keuangan event gabungan:", e);
-    return kosong;
-  }
+let _gabCache = null, _gabCacheAt = 0, _gabPromise = null;
+
+function fetchDenganTimeout(action, params, ms = 25000) {
+  return Promise.race([
+    fetchAPI(action, params),
+    new Promise((_, rej) => setTimeout(() => rej(new Error("Waktu habis")), ms))
+  ]);
 }
 
-async function loadRingkasanKeuangan() {
-  try {
-    const [result, gab] = await Promise.all([fetchAPI("getRingkasan"), ambilKeuanganEventGabungan()]);
-    if (result.data) {
-      const kasMasuk  = Number(result.data.totalPemasukan)   || 0;
-      const kasKeluar = Number(result.data.totalPengeluaran) || 0;
-      const totalMasuk  = kasMasuk  + gab.livePemasukan;
-      const totalKeluar = kasKeluar + gab.livePengeluaran;
-      const saldo = totalMasuk - totalKeluar;
-      document.getElementById("keuSaldo").textContent       = formatRupiah(saldo);
-      document.getElementById("keuPemasukan").textContent   = formatRupiah(totalMasuk);
-      document.getElementById("keuPengeluaran").textContent = formatRupiah(totalKeluar);
-      document.getElementById("keuSaldo").className = "saldo-value" + (saldo < 0 ? " red" : "");
+async function ambilKeuanganEventGabungan(force = false) {
+  if (!force && _gabCache && Date.now() - _gabCacheAt < 60000) return _gabCache;
+  if (_gabPromise) return _gabPromise;
 
-      const note = document.getElementById("keuGabunganNote");
-      if (note) {
-        if (gab.livePemasukan || gab.livePengeluaran) {
-          const saldoKas = kasMasuk - kasKeluar;
-          const saldoEvt = gab.livePemasukan - gab.livePengeluaran;
-          note.textContent = `Termasuk keuangan event yang sedang berjalan · Kas utama ${formatRupiah(saldoKas)} + Event ${formatRupiah(saldoEvt)}`;
-          note.classList.remove("hidden");
-        } else {
-          note.classList.add("hidden");
+  _gabPromise = (async () => {
+    const hasil = { events: [], livePemasukan: 0, livePengeluaran: 0, gagal: 0 };
+    let list;
+    try {
+      list = (await fetchDenganTimeout("getDaftarEvent")).data || [];
+    } catch (e) {
+      console.error("Gagal memuat daftar event:", e);
+      hasil.gagal = 1;
+      return hasil;
+    }
+
+    // Maksimal 3 permintaan bersamaan supaya Apps Script tidak kewalahan
+    const antrean = [...list];
+    const kerja = async () => {
+      while (antrean.length) {
+        const ev = antrean.shift();
+        try {
+          const r = await fetchDenganTimeout("getKeuanganEvent", { eventId: ev.id });
+          const d = r.data || {};
+          const transaksi = (d.transaksi || [])
+            .filter(t => t.jenis !== "__LOCKED__")
+            .sort((x, y) => new Date(x.tanggal) - new Date(y.tanggal));
+          if (!transaksi.length) continue;
+          let pemasukan = 0, pengeluaran = 0;
+          transaksi.forEach(t => {
+            const n = Number(t.nominal) || 0;
+            if (t.jenis === "Pemasukan") pemasukan += n; else pengeluaran += n;
+          });
+          hasil.events.push({ id: ev.id, nama: ev.nama, terkunci: !!d.terkunci, transaksi, pemasukan, pengeluaran });
+        } catch (e) {
+          console.error("Gagal memuat keuangan event " + ev.nama + ":", e);
+          hasil.gagal++;
         }
       }
-    }
-    renderRincianKeuanganEvent(gab);
-  } catch (err) { console.error(err); }
+    };
+    await Promise.all([kerja(), kerja(), kerja()]);
+
+    const urut = new Map(list.map((e, i) => [e.id, i]));
+    hasil.events.sort((x, y) => urut.get(x.id) - urut.get(y.id));
+    const live = hasil.events.filter(e => !e.terkunci);
+    hasil.livePemasukan   = live.reduce((acc, e) => acc + e.pemasukan, 0);
+    hasil.livePengeluaran = live.reduce((acc, e) => acc + e.pengeluaran, 0);
+
+    if (!hasil.gagal) { _gabCache = hasil; _gabCacheAt = Date.now(); }
+    return hasil;
+  })().finally(() => { _gabPromise = null; });
+
+  return _gabPromise;
+}
+
+function renderBannerKeuangan(kas, gab) {
+  const kasMasuk  = Number(kas.totalPemasukan)   || 0;
+  const kasKeluar = Number(kas.totalPengeluaran) || 0;
+  const totalMasuk  = kasMasuk  + gab.livePemasukan;
+  const totalKeluar = kasKeluar + gab.livePengeluaran;
+  const saldo = totalMasuk - totalKeluar;
+  document.getElementById("keuSaldo").textContent       = formatRupiah(saldo);
+  document.getElementById("keuPemasukan").textContent   = formatRupiah(totalMasuk);
+  document.getElementById("keuPengeluaran").textContent = formatRupiah(totalKeluar);
+  document.getElementById("keuSaldo").className = "saldo-value" + (saldo < 0 ? " red" : "");
+
+  const note = document.getElementById("keuGabunganNote");
+  if (!note) return;
+  const bagian = [];
+  if (gab.livePemasukan || gab.livePengeluaran) {
+    bagian.push(`Termasuk keuangan event yang sedang berjalan · Kas utama ${formatRupiah(kasMasuk - kasKeluar)} + Event ${formatRupiah(gab.livePemasukan - gab.livePengeluaran)}`);
+  }
+  if (gab.gagal) bagian.push("⚠ Sebagian data event gagal dimuat, total event bisa belum lengkap");
+  note.textContent = bagian.join(" — ");
+  note.classList.toggle("hidden", !bagian.length);
+}
+
+async function loadRingkasanKeuangan(force = false) {
+  // 1) Kas utama tampil dulu, tidak menunggu data event
+  let kas = null;
+  try {
+    kas = (await fetchAPI("getRingkasan")).data;
+    if (kas) renderBannerKeuangan(kas, { livePemasukan: 0, livePengeluaran: 0, gagal: 0 });
+  } catch (err) {
+    console.error(err);
+    document.getElementById("keuSaldo").textContent = "Gagal memuat";
+  }
+
+  // 2) Keuangan event menyusul (dengan batas waktu), lalu total gabungan diperbarui
+  document.getElementById("keuEventBadge").textContent = "memuat...";
+  document.getElementById("keuEventBody").innerHTML =
+    `<tr><td colspan="4" class="empty-row">Memuat data event...</td></tr>`;
+  document.getElementById("keuEventFoot").innerHTML = "";
+  const gab = await ambilKeuanganEventGabungan(force);
+  if (kas) renderBannerKeuangan(kas, gab);
+  renderRincianKeuanganEvent(gab);
 }
 
 function renderRincianKeuanganEvent(gab) {
   const tbody = document.getElementById("keuEventBody");
   if (!tbody) return;
   document.getElementById("keuEventBadge").textContent = gab.events.length + " event";
+  const peringatan = gab.gagal
+    ? `<tr><td colspan="4" style="text-align:center;color:var(--red);padding:12px;">⚠ ${gab.gagal} data event gagal dimuat.
+         <button class="btn-export" onclick="loadRingkasanKeuangan(true)">↻ Coba lagi</button></td></tr>`
+    : "";
   if (!gab.events.length) {
-    tbody.innerHTML = `<tr><td colspan="4" class="empty-row">Belum ada transaksi keuangan event.</td></tr>`;
+    tbody.innerHTML = peringatan || `<tr><td colspan="4" class="empty-row">Belum ada transaksi keuangan event.</td></tr>`;
     document.getElementById("keuEventFoot").innerHTML = "";
     return;
   }
-  tbody.innerHTML = gab.events.map(e => {
+  tbody.innerHTML = peringatan + gab.events.map(e => {
     const saldo = e.pemasukan - e.pengeluaran;
     const status = e.terkunci
       ? `<span class="status-badge izin">🔒 Sudah masuk kas (tidak dihitung ulang)</span>`
@@ -2674,6 +2724,7 @@ function exportUkuranExcel() {
 // setelah itu transaksi event ini terkunci permanen.
 
 async function refreshKeuanganEvent() {
+  _gabCache = null; // data event berubah → hitung ulang total gabungan
   if (!eventAktifId) return;
   try {
     const result = await fetchAPI("getKeuanganEvent", { eventId: eventAktifId });
