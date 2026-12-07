@@ -455,6 +455,7 @@
           <span class="saldo-value red" id="keuPengeluaran">—</span>
         </div>
       </div>
+      <div id="keuGabunganNote" class="hidden" style="margin:-8px 0 16px;font-size:.78rem;color:var(--muted);text-align:center;"></div>
       <div class="two-col">
         <div class="card">
           <div class="card-header"><h2 class="card-title">Tambah Transaksi</h2></div>
@@ -548,6 +549,25 @@
             <tbody id="keuTableBody">
               <tr><td colspan="6" class="empty-row">Klik "Tampilkan Data" untuk memuat</td></tr>
             </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Rincian keuangan event: total ikut dihitung di saldo atas, rincian dipisah -->
+      <div class="card mt-4">
+        <div class="card-header">
+          <h2 class="card-title">💰 Rincian Keuangan Event</h2>
+          <span class="badge" id="keuEventBadge">— event</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Tanggal</th><th>Jenis</th><th>Nominal</th><th>Keterangan</th></tr>
+            </thead>
+            <tbody id="keuEventBody">
+              <tr><td colspan="4" class="empty-row">Memuat...</td></tr>
+            </tbody>
+            <tfoot id="keuEventFoot"></tfoot>
           </table>
         </div>
       </div>
@@ -1212,7 +1232,7 @@
                 <div class="info-icon">⚠️</div>
                 <div class="info-text">
                   <strong>Submit ke Keuangan STT</strong>
-                  Setelah disubmit, ringkasan total Pemasukan & Pengeluaran event ini akan masuk ke modul Keuangan utama, dan transaksi event ini akan <strong>terkunci permanen</strong> (tidak bisa ditambah/diedit/dihapus lagi).
+                  Total event ini <strong>sudah otomatis terhitung</strong> di Keuangan STT selama event berjalan (rincian tetap terpisah). Setelah disubmit, ringkasan total dicatat tetap ke kas utama dan transaksi event <strong>terkunci permanen</strong> (tidak bisa ditambah/diedit/dihapus lagi).
                 </div>
               </div>
               <button class="btn-primary w-full" id="evtKeuSubmitUtamaBtn" onclick="konfirmasiSubmitKeuanganEvent()" style="background:var(--green);">
