@@ -335,11 +335,15 @@
           </div>
         </div>
         <div class="card">
-          <div class="card-header"><h3 class="card-title">Riwayat Transaksi</h3></div>
+          <div class="card-header">
+            <h3 class="card-title">Riwayat Transaksi</h3>
+            <button class="btn-print no-print" style="padding:8px 16px;font-size:.8rem;" onclick="cetakKeuanganEvent()">🖨 Cetak</button>
+          </div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Tanggal</th><th>Jenis</th><th>Nominal</th><th>Keterangan</th></tr></thead>
               <tbody id="tblKeuangan"><tr><td colspan="4" class="empty-row">Memuat...</td></tr></tbody>
+              <tfoot id="tfootKeuangan"></tfoot>
             </table>
           </div>
         </div>
@@ -527,6 +531,68 @@
     }
 
     // ── KEUANGAN ─────────────────────────────────────────────
+    let keuDataCetak = [];
+
+    // Cetak laporan keuangan event lengkap dengan Total Pemasukan, Pengeluaran & Saldo
+    function cetakKeuanganEvent() {
+      if (!keuDataCetak.length) { alert("Belum ada transaksi keuangan untuk dicetak."); return; }
+      const esc = v => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      const data = [...keuDataCetak].sort((a,b) => new Date(a.tanggal) - new Date(b.tanggal));
+      let tp = 0, tk = 0;
+      const baris = data.map((r,i) => {
+        const n = parseFloat(r.nominal)||0;
+        const pos = r.jenis === "Pemasukan";
+        if (pos) tp += n; else tk += n;
+        return `<tr>
+          <td>${i+1}</td><td>${esc(r.tanggal||"—")}</td>
+          <td><span class="bdg ${pos?"pos":"neg"}">${esc(r.jenis)}</span></td>
+          <td class="nom ${pos?"pos":"neg"}">${pos?"+":"-"}${formatRp(n)}</td>
+          <td>${esc(r.keterangan||"—")}</td></tr>`;
+      }).join("");
+      const sd = tp - tk;
+      const tgl = new Date().toLocaleDateString("id-ID",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+      const w = window.open("", "_blank");
+      if (!w) { alert("Pop-up diblokir browser. Izinkan pop-up lalu coba lagi."); return; }
+      w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+        <title>Keuangan Event — ${esc(eventAktifNama)}</title>
+        <style>
+          *{box-sizing:border-box}
+          body{font-family:Arial,Helvetica,sans-serif;color:#2D3748;padding:30px 36px}
+          .header{display:flex;align-items:center;gap:14px;border-bottom:3px solid #1E2B4A;padding-bottom:14px;margin-bottom:18px}
+          .header img{width:50px;height:50px;object-fit:contain}
+          .header h1{color:#1E2B4A;font-size:19px;margin:0}
+          .header p{color:#718096;font-size:12px;margin:2px 0 0}
+          table{width:100%;border-collapse:collapse;font-size:12px}
+          th{background:#1E2B4A;color:#fff;padding:9px 8px;text-align:left;font-size:11px;text-transform:uppercase}
+          td{padding:8px;border-bottom:1px solid #E2E8F0}
+          tbody tr:nth-child(even) td{background:#F7F9FC}
+          .nom{text-align:right;font-weight:600;white-space:nowrap}
+          .pos{color:#2F855A}.neg{color:#C53030}
+          .bdg{padding:3px 9px;border-radius:12px;font-size:10.5px;font-weight:600}
+          .bdg.pos{background:#F0FFF4}.bdg.neg{background:#FFF5F5}
+          tfoot td{font-weight:700;border-top:2px solid #1E2B4A}
+          tfoot tr.saldo td{background:#1E2B4A;color:#fff;font-size:13px;border-top:none}
+          @media print{body{padding:10px 18px}}
+          *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+        </style></head><body>
+        <div class="header">
+          <img src="logo.png" alt="" onerror="this.style.display='none'">
+          <div><h1>STT Panca Kerti — Keuangan Event</h1><p>${esc(eventAktifNama)} &middot; Dicetak: ${tgl}</p></div>
+        </div>
+        <table>
+          <thead><tr><th>No</th><th>Tanggal</th><th>Jenis</th><th style="text-align:right">Nominal</th><th>Keterangan</th></tr></thead>
+          <tbody>${baris}</tbody>
+          <tfoot>
+            <tr><td colspan="3" style="text-align:right">Total Pemasukan</td><td class="nom pos">+${formatRp(tp)}</td><td></td></tr>
+            <tr><td colspan="3" style="text-align:right">Total Pengeluaran</td><td class="nom neg">-${formatRp(tk)}</td><td></td></tr>
+            <tr class="saldo"><td colspan="3" style="text-align:right">SALDO EVENT</td><td class="nom" style="color:#fff">${sd<0?"-":""}${formatRp(Math.abs(sd))}</td><td></td></tr>
+          </tfoot>
+        </table>
+        <script>window.onload=()=>{window.print();}<\/script>
+        </body></html>`);
+      w.document.close();
+    }
+
     async function loadKeuanganEvent() {
       document.getElementById("tblKeuangan").innerHTML =
         `<tr><td colspan="4" class="empty-row">Memuat...</td></tr>`;
@@ -542,6 +608,8 @@
         sEl.className   = "keu-stat-value " + (saldo >= 0 ? "green" : "red");
 
         const rows = (d.transaksi||[]).filter(t => t.jenis !== "__LOCKED__");
+        keuDataCetak = rows;
+        document.getElementById("tfootKeuangan").innerHTML = "";
         if (!rows.length) {
           document.getElementById("tblKeuangan").innerHTML =
             `<tr><td colspan="4" class="empty-row">Belum ada transaksi keuangan.</td></tr>`;
@@ -556,6 +624,15 @@
             <td><strong>${formatRp(t.nominal)}</strong></td>
             <td>${t.keterangan||"—"}</td>
           </tr>`).join("");
+
+        // Baris total (tampil di layar & ikut saat browser print)
+        const tp = rows.filter(t => t.jenis === "Pemasukan").reduce((a,t) => a + (parseFloat(t.nominal)||0), 0);
+        const tk = rows.filter(t => t.jenis !== "Pemasukan").reduce((a,t) => a + (parseFloat(t.nominal)||0), 0);
+        const sd = tp - tk;
+        document.getElementById("tfootKeuangan").innerHTML = `
+          <tr style="background:var(--bg);"><td colspan="2" style="text-align:right;font-weight:700;">Total Pemasukan</td><td colspan="2" style="font-weight:700;color:var(--green);">${formatRp(tp)}</td></tr>
+          <tr style="background:var(--bg);"><td colspan="2" style="text-align:right;font-weight:700;">Total Pengeluaran</td><td colspan="2" style="font-weight:700;color:var(--red);">${formatRp(tk)}</td></tr>
+          <tr style="background:var(--navy);color:#fff;"><td colspan="2" style="text-align:right;font-weight:800;">SALDO EVENT</td><td colspan="2" style="font-weight:800;">${sd < 0 ? "-" : ""}${formatRp(Math.abs(sd))}</td></tr>`;
       } catch (err) {
         document.getElementById("tblKeuangan").innerHTML =
           `<tr><td colspan="4" class="error-text">❌ ${err.message}</td></tr>`;
