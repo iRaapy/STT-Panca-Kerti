@@ -146,17 +146,21 @@ function setLoading(btnId, loading) {
 // ═══ DASHBOARD ════════════════════════════════════════════
 async function loadDashboard() {
   try {
-    const [keu, trx, abs, ang] = await Promise.all([
+    const [keu, trx, abs, ang, gab] = await Promise.all([
       fetchAPI("getRingkasan"),
       fetchAPI("getKeuangan"),
       fetchAPI("getAbsensi"),
-      fetchAPI("getAnggota")
+      fetchAPI("getAnggota"),
+      ambilKeuanganEventGabungan()
     ]);
 
     if (keu.data) {
-      document.getElementById("dashSaldo").textContent      = formatRupiah(keu.data.saldo);
-      document.getElementById("dashPemasukan").textContent  = formatRupiah(keu.data.totalPemasukan);
-      document.getElementById("dashPengeluaran").textContent = formatRupiah(keu.data.totalPengeluaran);
+      // Total kas utama + keuangan event yang sedang berjalan
+      const masuk  = (Number(keu.data.totalPemasukan)   || 0) + gab.livePemasukan;
+      const keluar = (Number(keu.data.totalPengeluaran) || 0) + gab.livePengeluaran;
+      document.getElementById("dashSaldo").textContent       = formatRupiah(masuk - keluar);
+      document.getElementById("dashPemasukan").textContent   = formatRupiah(masuk);
+      document.getElementById("dashPengeluaran").textContent = formatRupiah(keluar);
     }
     document.getElementById("dashAbsensiCount").textContent = (abs.data || []).length + " record";
     document.getElementById("dashAnggotaCount").textContent = (ang.data || []).length + " orang";
@@ -463,18 +467,112 @@ async function submitKeuangan() {
   }
 }
 
+// ── Gabungan Keuangan Event ────────────────────────────────
+// Total uang event langsung ikut dihitung di Keuangan STT, tetapi rinciannya
+// tetap dipisah (tabel "Rincian Keuangan Event"). Event yang SUDAH disubmit
+// (terkunci) ringkasannya sudah tercatat di kas utama, jadi rinciannya tetap
+// ditampilkan namun TIDAK dihitung lagi (supaya tidak dobel).
+async function ambilKeuanganEventGabungan() {
+  const kosong = { events: [], livePemasukan: 0, livePengeluaran: 0 };
+  try {
+    const list = (await fetchAPI("getDaftarEvent")).data || [];
+    const hasil = await Promise.all(list.map(async ev => {
+      try {
+        const r = await fetchAPI("getKeuanganEvent", { eventId: ev.id });
+        const d = r.data || {};
+        const transaksi = (d.transaksi || [])
+          .filter(t => t.jenis !== "__LOCKED__")
+          .sort((a, b) => new Date(a.tanggal) - new Date(b.tanggal));
+        if (!transaksi.length) return null;
+        let pemasukan = 0, pengeluaran = 0;
+        transaksi.forEach(t => {
+          const n = Number(t.nominal) || 0;
+          if (t.jenis === "Pemasukan") pemasukan += n; else pengeluaran += n;
+        });
+        return { id: ev.id, nama: ev.nama, terkunci: !!d.terkunci, transaksi, pemasukan, pengeluaran };
+      } catch (e) { return null; }
+    }));
+    const events = hasil.filter(Boolean);
+    const live = events.filter(e => !e.terkunci);
+    return {
+      events,
+      livePemasukan  : live.reduce((a, e) => a + e.pemasukan, 0),
+      livePengeluaran: live.reduce((a, e) => a + e.pengeluaran, 0)
+    };
+  } catch (e) {
+    console.error("Gagal memuat keuangan event gabungan:", e);
+    return kosong;
+  }
+}
+
 async function loadRingkasanKeuangan() {
   try {
-    const result = await fetchAPI("getRingkasan");
+    const [result, gab] = await Promise.all([fetchAPI("getRingkasan"), ambilKeuanganEventGabungan()]);
     if (result.data) {
-      const { totalPemasukan, totalPengeluaran, saldo } = result.data;
+      const kasMasuk  = Number(result.data.totalPemasukan)   || 0;
+      const kasKeluar = Number(result.data.totalPengeluaran) || 0;
+      const totalMasuk  = kasMasuk  + gab.livePemasukan;
+      const totalKeluar = kasKeluar + gab.livePengeluaran;
+      const saldo = totalMasuk - totalKeluar;
       document.getElementById("keuSaldo").textContent       = formatRupiah(saldo);
-      document.getElementById("keuPemasukan").textContent   = formatRupiah(totalPemasukan);
-      document.getElementById("keuPengeluaran").textContent = formatRupiah(totalPengeluaran);
-      const saldoEl = document.getElementById("keuSaldo");
-      saldoEl.className = "saldo-value" + (saldo < 0 ? " red" : "");
+      document.getElementById("keuPemasukan").textContent   = formatRupiah(totalMasuk);
+      document.getElementById("keuPengeluaran").textContent = formatRupiah(totalKeluar);
+      document.getElementById("keuSaldo").className = "saldo-value" + (saldo < 0 ? " red" : "");
+
+      const note = document.getElementById("keuGabunganNote");
+      if (note) {
+        if (gab.livePemasukan || gab.livePengeluaran) {
+          const saldoKas = kasMasuk - kasKeluar;
+          const saldoEvt = gab.livePemasukan - gab.livePengeluaran;
+          note.textContent = `Termasuk keuangan event yang sedang berjalan · Kas utama ${formatRupiah(saldoKas)} + Event ${formatRupiah(saldoEvt)}`;
+          note.classList.remove("hidden");
+        } else {
+          note.classList.add("hidden");
+        }
+      }
     }
+    renderRincianKeuanganEvent(gab);
   } catch (err) { console.error(err); }
+}
+
+function renderRincianKeuanganEvent(gab) {
+  const tbody = document.getElementById("keuEventBody");
+  if (!tbody) return;
+  document.getElementById("keuEventBadge").textContent = gab.events.length + " event";
+  if (!gab.events.length) {
+    tbody.innerHTML = `<tr><td colspan="4" class="empty-row">Belum ada transaksi keuangan event.</td></tr>`;
+    document.getElementById("keuEventFoot").innerHTML = "";
+    return;
+  }
+  tbody.innerHTML = gab.events.map(e => {
+    const saldo = e.pemasukan - e.pengeluaran;
+    const status = e.terkunci
+      ? `<span class="status-badge izin">🔒 Sudah masuk kas (tidak dihitung ulang)</span>`
+      : `<span class="status-badge hadir">Berjalan · ikut dihitung</span>`;
+    const head = `
+      <tr style="background:var(--bg);">
+        <td colspan="4">
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;">
+            <strong>${e.nama}</strong>${status}
+            <span style="font-size:.82rem;">Masuk <b style="color:var(--green)">${formatRupiah(e.pemasukan)}</b> ·
+              Keluar <b style="color:var(--red)">${formatRupiah(e.pengeluaran)}</b> ·
+              Saldo <b>${formatRupiah(saldo)}</b></span>
+          </div>
+        </td>
+      </tr>`;
+    const rows = e.transaksi.map(t => {
+      const pos = t.jenis === "Pemasukan";
+      return `<tr>
+        <td>${formatTanggal(t.tanggal)}</td>
+        <td><span class="jenis-badge ${t.jenis.toLowerCase()}">${t.jenis}</span></td>
+        <td class="currency ${pos ? "pos" : "neg"}">${pos ? "+" : "−"}${formatRupiah(t.nominal)}</td>
+        <td>${t.keterangan || "—"}</td></tr>`;
+    }).join("");
+    return head + rows;
+  }).join("");
+  document.getElementById("keuEventFoot").innerHTML = `
+    <tr><td colspan="2" style="text-align:right;font-weight:700;">Event berjalan (ikut total)</td>
+      <td colspan="2" style="font-weight:700;">Masuk ${formatRupiah(gab.livePemasukan)} · Keluar ${formatRupiah(gab.livePengeluaran)} · Saldo ${formatRupiah(gab.livePemasukan - gab.livePengeluaran)}</td></tr>`;
 }
 
 async function loadKeuangan() {
@@ -859,9 +957,12 @@ async function exportKeuanganExcel() {
     if (jenis)    params.jenis    = jenis;
     if (kategori) params.kategori = kategori;
 
-    const result = await fetchAPI("getKeuangan", params);
+    const [result, gab] = await Promise.all([fetchAPI("getKeuangan", params), ambilKeuanganEventGabungan()]);
     const data   = result.data || [];
-    if (!data.length) { alert("Tidak ada data keuangan untuk diexport."); return; }
+    const eventDipakai = kategori ? [] : gab.events.map(e => ({
+      ...e, transaksi: jenis ? e.transaksi.filter(t => t.jenis === jenis) : e.transaksi
+    })).filter(e => e.transaksi.length);
+    if (!data.length && !eventDipakai.length) { alert("Tidak ada data keuangan untuk diexport."); return; }
 
     let totalPemasukan = 0, totalPengeluaran = 0;
     const rows = data.map((r, i) => {
@@ -877,11 +978,39 @@ async function exportKeuanganExcel() {
       };
     });
 
+    const kosong = { "No": "", "Tanggal": "", "Jenis": "", "Kategori": "", "Nominal": "", "Keterangan": "" };
+    const baris = (kat, nom) => ({ ...kosong, "Kategori": kat, "Nominal": nom });
+
+    // Rincian Keuangan Event (dipisah dari kas utama)
+    let evtMasuk = 0, evtKeluar = 0;
+    if (eventDipakai.length) {
+      rows.push({ ...kosong });
+      rows.push({ ...kosong, "Kategori": "RINCIAN KEUANGAN EVENT" });
+      eventDipakai.forEach(e => {
+        rows.push({ ...kosong, "Kategori": "Event: " + e.nama + (e.terkunci ? " (sudah masuk kas, tidak dihitung ulang)" : "") });
+        e.transaksi.forEach((r, i) => {
+          const n = Number(r.nominal) || 0;
+          if (!e.terkunci) { if (r.jenis === "Pemasukan") evtMasuk += n; else evtKeluar += n; }
+          rows.push({ "No": i + 1, "Tanggal": formatTanggal(r.tanggal), "Jenis": r.jenis, "Kategori": "Event", "Nominal": n, "Keterangan": r.keterangan || "" });
+        });
+      });
+    }
+
     // Baris kosong pemisah + ringkasan total
-    rows.push({ "No": "", "Tanggal": "", "Jenis": "", "Kategori": "", "Nominal": "", "Keterangan": "" });
-    rows.push({ "No": "", "Tanggal": "", "Jenis": "", "Kategori": "TOTAL PEMASUKAN", "Nominal": totalPemasukan, "Keterangan": "" });
-    rows.push({ "No": "", "Tanggal": "", "Jenis": "", "Kategori": "TOTAL PENGELUARAN", "Nominal": totalPengeluaran, "Keterangan": "" });
-    rows.push({ "No": "", "Tanggal": "", "Jenis": "", "Kategori": "SALDO", "Nominal": totalPemasukan - totalPengeluaran, "Keterangan": "" });
+    rows.push({ ...kosong });
+    if (eventDipakai.length) {
+      rows.push(baris("PEMASUKAN KAS UTAMA", totalPemasukan));
+      rows.push(baris("PENGELUARAN KAS UTAMA", totalPengeluaran));
+      rows.push(baris("PEMASUKAN EVENT (BERJALAN)", evtMasuk));
+      rows.push(baris("PENGELUARAN EVENT (BERJALAN)", evtKeluar));
+      rows.push(baris("TOTAL PEMASUKAN", totalPemasukan + evtMasuk));
+      rows.push(baris("TOTAL PENGELUARAN", totalPengeluaran + evtKeluar));
+      rows.push(baris("SALDO (KAS + EVENT)", totalPemasukan + evtMasuk - totalPengeluaran - evtKeluar));
+    } else {
+      rows.push(baris("TOTAL PEMASUKAN", totalPemasukan));
+      rows.push(baris("TOTAL PENGELUARAN", totalPengeluaran));
+      rows.push(baris("SALDO", totalPemasukan - totalPengeluaran));
+    }
 
     downloadExcel(rows, "Data_Keuangan_STT_Panca_Kerti");
   } catch (e) { alert("Gagal mengambil data: " + e.message); }
@@ -1000,9 +1129,12 @@ async function exportKeuanganPDF() {
     if (jenis)    params.jenis    = jenis;
     if (kategori) params.kategori = kategori;
 
-    const result = await fetchAPI("getKeuangan", params);
+    const [result, gab] = await Promise.all([fetchAPI("getKeuangan", params), ambilKeuanganEventGabungan()]);
     const data   = result.data || [];
-    if (!data.length) { alert("Tidak ada data keuangan untuk diexport."); return; }
+    const eventDipakai = kategori ? [] : gab.events.map(e => ({
+      ...e, transaksi: jenis ? e.transaksi.filter(t => t.jenis === jenis) : e.transaksi
+    })).filter(e => e.transaksi.length);
+    if (!data.length && !eventDipakai.length) { alert("Tidak ada data keuangan untuk diexport."); return; }
 
     let totalPemasukan = 0, totalPengeluaran = 0;
     const body = data.map((r, i) => {
@@ -1015,7 +1147,38 @@ async function exportKeuanganPDF() {
       ];
     });
 
+    // Rincian Keuangan Event (dipisah dari kas utama)
+    let evtMasuk = 0, evtKeluar = 0;
+    if (eventDipakai.length) {
+      body.push([{ content: "RINCIAN KEUANGAN EVENT", colSpan: 6, styles: { fillColor: [44,122,123], textColor: 255, fontStyle: "bold" } }]);
+      eventDipakai.forEach(e => {
+        body.push([{ content: "Event: " + e.nama + (e.terkunci ? " (sudah masuk kas, tidak dihitung ulang)" : ""),
+          colSpan: 6, styles: { fillColor: [226,240,240], textColor: [30,43,74], fontStyle: "bold" } }]);
+        e.transaksi.forEach((r, i) => {
+          const n = Number(r.nominal) || 0, pos = r.jenis === "Pemasukan";
+          if (!e.terkunci) { if (pos) evtMasuk += n; else evtKeluar += n; }
+          body.push([i + 1, formatTanggal(r.tanggal), r.jenis, "Event", (pos ? "+" : "-") + formatRupiahPolos(n), r.keterangan || ""]);
+        });
+      });
+    }
+
     const saldo = totalPemasukan - totalPengeluaran;
+    const grandMasuk = totalPemasukan + evtMasuk, grandKeluar = totalPengeluaran + evtKeluar;
+    const grandSaldo = grandMasuk - grandKeluar;
+    const adaEvent = eventDipakai.length > 0;
+    const footRows = adaEvent ? [
+      ["", "", "", "Pemasukan Kas Utama", "+" + formatRupiahPolos(totalPemasukan), ""],
+      ["", "", "", "Pengeluaran Kas Utama", "-" + formatRupiahPolos(totalPengeluaran), ""],
+      ["", "", "", "Pemasukan Event (berjalan)", "+" + formatRupiahPolos(evtMasuk), ""],
+      ["", "", "", "Pengeluaran Event (berjalan)", "-" + formatRupiahPolos(evtKeluar), ""],
+      ["", "", "", "Total Pemasukan", "+" + formatRupiahPolos(grandMasuk), ""],
+      ["", "", "", "Total Pengeluaran", "-" + formatRupiahPolos(grandKeluar), ""],
+      ["", "", "", "SALDO (Kas + Event)", (grandSaldo >= 0 ? "+" : "-") + formatRupiahPolos(Math.abs(grandSaldo)), ""]
+    ] : [
+      ["", "", "", "Total Pemasukan", "+" + formatRupiahPolos(totalPemasukan), ""],
+      ["", "", "", "Total Pengeluaran", "-" + formatRupiahPolos(totalPengeluaran), ""],
+      ["", "", "", "SALDO", (saldo >= 0 ? "+" : "-") + formatRupiahPolos(Math.abs(saldo)), ""]
+    ];
 
     const doc = getPDF("Data Keuangan");
     doc.autoTable({
@@ -1025,15 +1188,11 @@ async function exportKeuanganPDF() {
       headStyles: { fillColor: [30,43,74], textColor: 255 },
       alternateRowStyles: { fillColor: [245,247,250] },
       columnStyles: { 4: { halign: "right" } },
-      foot: [
-        ["", "", "", "Total Pemasukan", "+" + formatRupiahPolos(totalPemasukan), ""],
-        ["", "", "", "Total Pengeluaran", "-" + formatRupiahPolos(totalPengeluaran), ""],
-        ["", "", "", "SALDO", (saldo >= 0 ? "+" : "-") + formatRupiahPolos(Math.abs(saldo)), ""]
-      ],
+      foot: footRows,
       footStyles: { fillColor: [232,201,122], textColor: [30,43,74], fontStyle: "bold" },
       didParseCell: function (hookData) {
         // Baris "SALDO" dibuat lebih menonjol
-        if (hookData.section === "foot" && hookData.row.index === 2) {
+        if (hookData.section === "foot" && hookData.row.index === footRows.length - 1) {
           hookData.cell.styles.fillColor = [30,43,74];
           hookData.cell.styles.textColor = 255;
         }
@@ -1134,9 +1293,12 @@ async function cetakKeuangan() {
     if (jenis)    params.jenis    = jenis;
     if (kategori) params.kategori = kategori;
 
-    const result = await fetchAPI("getKeuangan", params);
+    const [result, gab] = await Promise.all([fetchAPI("getKeuangan", params), ambilKeuanganEventGabungan()]);
     let data = result.data || [];
-    if (!data.length) { alert("Tidak ada data keuangan untuk dicetak."); return; }
+    const eventDipakai = kategori ? [] : gab.events.map(e => ({
+      ...e, transaksi: jenis ? e.transaksi.filter(t => t.jenis === jenis) : e.transaksi
+    })).filter(e => e.transaksi.length);
+    if (!data.length && !eventDipakai.length) { alert("Tidak ada data keuangan untuk dicetak."); return; }
 
     // Urutkan kronologis (tanggal paling lama di atas, terbaru di bawah) khusus untuk cetakan,
     // berbeda dari tabel riwayat di aplikasi yang menampilkan terbaru lebih dulu.
@@ -1191,6 +1353,43 @@ async function cetakKeuangan() {
 
     const saldo = totalPemasukan - totalPengeluaran;
 
+    // ── Rincian Keuangan Event (dipisah dari kas utama) ──
+    let evtMasukLive = 0, evtKeluarLive = 0, evtHtml = "";
+    eventDipakai.forEach(e => {
+      let m = 0, k = 0;
+      const barisEvt = e.transaksi.map((r, i) => {
+        const n = Number(r.nominal) || 0, pos = r.jenis === "Pemasukan";
+        if (pos) m += n; else k += n;
+        return `<tr>
+          <td>${i + 1}</td><td>${formatTanggal(r.tanggal)}</td>
+          <td><span class="badge-cetak ${pos ? 'pos' : 'neg'}">${r.jenis}</span></td>
+          <td>Event</td>
+          <td class="nominal ${pos ? 'pos' : 'neg'}">${pos ? '+' : '-'}${formatRupiahPolos(n)}</td>
+          <td>${r.keterangan || '—'}</td></tr>`;
+      }).join("");
+      if (!e.terkunci) { evtMasukLive += m; evtKeluarLive += k; }
+      const sd = m - k;
+      evtHtml += `<tr class="grup-event"><td colspan="6">Event: ${e.nama}${e.terkunci ? " (sudah masuk kas utama — tidak dihitung ulang)" : ""}</td></tr>`
+        + barisEvt
+        + `<tr class="subtotal-bulan"><td colspan="4">Subtotal ${e.nama}</td>
+           <td class="nominal" style="color:#1E2B4A;">${sd >= 0 ? '+' : '-'}${formatRupiahPolos(Math.abs(sd))}</td><td></td></tr>`;
+    });
+    const adaEvent = eventDipakai.length > 0;
+    const grandMasuk = totalPemasukan + evtMasukLive, grandKeluar = totalPengeluaran + evtKeluarLive;
+    const grandSaldo = grandMasuk - grandKeluar;
+    const footHtml = adaEvent ? `
+          <tr><td colspan="4"></td><td class="nominal pos">+${formatRupiahPolos(totalPemasukan)}</td><td>Pemasukan Kas Utama</td></tr>
+          <tr><td colspan="4"></td><td class="nominal neg">-${formatRupiahPolos(totalPengeluaran)}</td><td>Pengeluaran Kas Utama</td></tr>
+          <tr><td colspan="4"></td><td class="nominal pos">+${formatRupiahPolos(evtMasukLive)}</td><td>Pemasukan Event (berjalan)</td></tr>
+          <tr><td colspan="4"></td><td class="nominal neg">-${formatRupiahPolos(evtKeluarLive)}</td><td>Pengeluaran Event (berjalan)</td></tr>
+          <tr><td colspan="4"></td><td class="nominal pos">+${formatRupiahPolos(grandMasuk)}</td><td>Total Pemasukan</td></tr>
+          <tr><td colspan="4"></td><td class="nominal neg">-${formatRupiahPolos(grandKeluar)}</td><td>Total Pengeluaran</td></tr>
+          <tr class="saldo"><td colspan="4"></td><td class="nominal" style="color:#fff;">${grandSaldo >= 0 ? '+' : '-'}${formatRupiahPolos(Math.abs(grandSaldo))}</td><td>SALDO AKHIR (Kas + Event)</td></tr>`
+      : `
+          <tr><td colspan="4"></td><td class="nominal pos">+${formatRupiahPolos(totalPemasukan)}</td><td>Total Pemasukan</td></tr>
+          <tr><td colspan="4"></td><td class="nominal neg">-${formatRupiahPolos(totalPengeluaran)}</td><td>Total Pengeluaran</td></tr>
+          <tr class="saldo"><td colspan="4"></td><td class="nominal" style="color:#fff;">${saldo >= 0 ? '+' : '-'}${formatRupiahPolos(Math.abs(saldo))}</td><td>SALDO AKHIR</td></tr>`;
+
     const w = window.open("", "_blank");
     w.document.write(`
       <!DOCTYPE html><html><head>
@@ -1221,10 +1420,13 @@ async function cetakKeuangan() {
           background:#FBF3DD !important; color:#1E2B4A; font-weight:700;
           border-top:1.5px solid #E8C97A; border-bottom:1.5px solid #E8C97A;
         }
+        tr.grup-event td { background:#2C7A7B !important; color:#fff; font-weight:700; font-size:12.5px; padding:10px 8px; }
+        tr.pemisah td { background:#fff !important; border:none; padding:14px 8px 4px; font-weight:700; color:#2C7A7B; }
         tfoot td { font-weight:700; border-top: 2px solid #1E2B4A; background:#fff !important; }
         tfoot tr.saldo td { background:#1E2B4A !important; color:#fff; font-size:13px; }
         .no-print { display:none; }
-        @media print { body { padding: 10px 18px; } tr.grup-bulan { break-inside: avoid; } }
+        * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+        @media print { body { padding: 10px 18px; } tr.grup-bulan, tr.grup-event { break-inside: avoid; } }
       </style></head><body>
       <div class="header">
         <img src="logo.png" alt="logo" onerror="this.style.display='none'" />
@@ -1237,11 +1439,8 @@ async function cetakKeuangan() {
         <thead>
           <tr><th>No</th><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th style="text-align:right;">Nominal</th><th>Keterangan</th></tr>
         </thead>
-        <tbody>${bodyHtml}</tbody>
-        <tfoot>
-          <tr><td colspan="4"></td><td class="nominal pos">+${formatRupiahPolos(totalPemasukan)}</td><td>Total Pemasukan</td></tr>
-          <tr><td colspan="4"></td><td class="nominal neg">-${formatRupiahPolos(totalPengeluaran)}</td><td>Total Pengeluaran</td></tr>
-          <tr class="saldo"><td colspan="4"></td><td class="nominal" style="color:#fff;">${saldo >= 0 ? '+' : '-'}${formatRupiahPolos(Math.abs(saldo))}</td><td>SALDO AKHIR</td></tr>
+        <tbody>${bodyHtml}${adaEvent ? '<tr class="pemisah"><td colspan="6">Rincian Keuangan Event</td></tr>' + evtHtml : ''}</tbody>
+        <tfoot>${footHtml}
         </tfoot>
       </table>
       <script>window.onload=()=>{window.print();}<\/script>
